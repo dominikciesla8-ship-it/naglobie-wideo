@@ -45,14 +45,14 @@ const list = arts
 
 /* ----------------------------------- AI: scenariusz ----------------------------------- */
 
-const RULES = `Piszesz scenariusz codziennego, pionowego filmu „Na Globie — skrót dnia” na Instagram (ok. 80–95 sekund, lektor czyta tekst, na ekranie są napisy). Publikacja o 20:00.
+const RULES = `Piszesz scenariusz codziennego, pionowego filmu „Na Globie — skrót dnia” na Instagram (ok. 75–90 sekund, nie dłużej, lektor czyta tekst, na ekranie są napisy). Publikacja o 20:00.
 
 Wybór tematów:
 - Wybierz dokładnie ${STORIES} tematów z podanych artykułów (pole slug). Najpierw te, które najbardziej obchodzą przeciętnego widza w Polsce dziś. Zadbaj o różnorodność: nie więcej niż dwa z jednego działu, jeśli to możliwe — jeden lżejszy temat (sport, rozrywka, ciekawostka) na koniec.
 - Kolejność: najważniejszy pierwszy, lżejszy ostatni.
 
 Tekst lektora (pole text):
-- 32–50 słów na temat. Pierwsze zdanie to konkret, który zatrzymuje (co się stało), dalej 2–3 najważniejsze fakty: kto, ile, co dalej. Prosto, jak w radiowym serwisie. Bez ocen, bez spekulacji, bez „szokujące”, „niewiarygodne”.
+- 25–38 słów na temat (to twardy limit — film nie może przekroczyć 90 sekund). Pierwsze zdanie to konkret, który zatrzymuje (co się stało), dalej 2–3 najważniejsze fakty: kto, ile, co dalej. Prosto, jak w radiowym serwisie. Bez ocen, bez spekulacji, bez „szokujące”, „niewiarygodne”.
 - WYŁĄCZNIE fakty z artykułu. Żadnych liczb, nazwisk, dat ani cytatów spoza tekstu. Gdy źródła się różnią albo sprawa nie jest przesądzona, powiedz to („według…”, „wstępnie”).
 - Każda liczba, data, skrót i obca nazwa, którą lektor mógłby źle przeczytać, ma składnię <napis|wymowa>: na ekranie napis, lektor czyta wymowę, poprawnie odmienioną w zdaniu. Przykłady: „ze <120|stu dwudziestu> do <130|stu trzydziestu> tysięcy złotych”, „zginęło co najmniej <10|dziesięcioro> uczniów”, „<22%|dwudziestu dwóch procent>”, „<MSW|ministerstwa spraw wewnętrznych>”, „zawody <World|łorld> <Tour|tur>”. Poza tą składnią w tekście NIE MOŻE być żadnej cyfry. Nie używaj znaków < > | w innym celu.
 - Polskie nazwiska i popularne nazwy zostaw zwykłym tekstem.
@@ -67,7 +67,7 @@ Ekran (pola dla każdego tematu):
 
 Początek filmu (intro):
 - items: ${ITEMS} krótkie hasła pierwszych tematów (do 24 znaków każde) w kolejności filmu.
-- teaser: jedno zdanie lektora zapowiadające 3 najmocniejsze tematy (do 22 słów), w tej samej składni <napis|wymowa>, bez daty — datę dopiszemy sami.
+- teaser: jedno zdanie lektora zapowiadające 3 najmocniejsze tematy (do 16 słów), w tej samej składni <napis|wymowa>, bez daty — datę dopiszemy sami.
 
 Opis na Instagram (caption):
 - Pierwsza linijka: mocny, prawdziwy haczyk z najważniejszego tematu (do 90 znaków), bez clickbaitu.
@@ -135,7 +135,7 @@ const problems = (e) => {
     if (/\d/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: cyfra poza składnią <napis|wymowa>.`);
     if (/[<>|]/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: zepsuta składnia <napis|wymowa>.`);
     const words = shown.split(/\s+/).length;
-    if (words < 25 || words > 60) out.push(`${t}: tekst ma ${words} słów (ma być 32–50).`);
+    if (words < 20 || words > 42) out.push(`${t}: tekst ma ${words} słów (ma być 25–38).`);
     if (s.short.length > 30) out.push(`${t}: short za długi (${s.short.length} znaków).`);
     if (s.fact.length > 16) out.push(`${t}: fact za długi (${s.fact.length} znaków).`);
     if (s.tragedy && s.facts.length !== 2) out.push(`${t}: przy tragedii facts ma mieć 2 pozycje.`);
