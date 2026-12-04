@@ -1,7 +1,9 @@
 // node publikuj.mjs RRRR-MM-DD [--sprawdz] -> wrzuca out/DATA/film-2.mp4 z opisem odcinki/DATA.opis.txt jako Reels na Instagram Na Globie.
-// Instagram Graph API (konto firmowe połączone z fanpage'em): kontener REELS z wysyłką „resumable” prosto z pliku —
-// bez publicznego adresu filmu. --sprawdz: tylko sprawdza token i konto, nic nie publikuje.
+// Instagram Graph API (konto firmowe połączone z fanpage'em): film trafia na chwilę do Vercel Blob (projekt naglobie),
+// Instagram pobiera go z tego linku, a po publikacji plik jest kasowany. (Wysyłka „resumable” prosto z pliku
+// odrzuca nasze konto błędem ProcessingFailedError.) --sprawdz: tylko sprawdza token i konto, nic nie publikuje.
 import fs from "node:fs";
+import { put, del } from "@vercel/blob";
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
 const GRAPH = "https://graph.facebook.com/v24.0";
@@ -32,34 +34,37 @@ const done = `out/${day}/instagram.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na Instagram (${done}).`);
 const size = fs.statSync(file).size;
 
-// 1. kontener na Reels z wysyłką z pliku
-const box = await api(`${ig}/media`, {
-  method: "POST",
-  params: { media_type: "REELS", upload_type: "resumable", caption, share_to_feed: "true", thumb_offset: "1500" },
-});
-console.log("Kontener:", box.id);
+if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Brak BLOB_READ_WRITE_TOKEN — nie mam gdzie wystawić filmu dla Instagrama.");
 
-// 2. wysyłka pliku
-const up = await fetch(`https://rupload.facebook.com/ig-api-upload/v24.0/${box.id}`, {
-  method: "POST",
-  headers: { Authorization: `OAuth ${token}`, offset: "0", file_size: String(size) },
-  body: fs.readFileSync(file),
-});
-const uj = await up.json().catch(() => ({}));
-if (!up.ok || uj.success === false) throw new Error(`Wysyłka filmu nie powiodła się: ${up.status} ${JSON.stringify(uj).slice(0, 300)}`);
-console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB, Instagram przetwarza film…`);
+// 1. film na chwilę pod publicznym (nieodgadywalnym) linkiem
+const blob = await put(`skrot-${day}.mp4`, fs.readFileSync(file), { access: "public", addRandomSuffix: true, contentType: "video/mp4" });
+console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB do schowka, Instagram pobiera film…`);
+const cleanup = () => del(blob.url).catch(() => {});
 
-// 3. czekamy, aż Instagram przetworzy film (do 10 minut)
-for (let i = 0; ; i++) {
-  const st = await api(box.id, { params: { fields: "status_code,status" } });
-  if (st.status_code === "FINISHED") break;
-  if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`Instagram odrzucił film: ${st.status}`);
-  if (i >= 60) throw new Error("Instagram przetwarza film zbyt długo (ponad 10 minut).");
-  await new Promise((r) => setTimeout(r, 10_000));
+try {
+  // 2. kontener na Reels — Instagram sam pobiera film z linku
+  const box = await api(`${ig}/media`, {
+    method: "POST",
+    params: { media_type: "REELS", video_url: blob.url, caption, share_to_feed: "true", thumb_offset: "1500" },
+  });
+  console.log("Kontener:", box.id);
+
+  // 3. czekamy, aż Instagram przetworzy film (do 10 minut)
+  for (let i = 0; ; i++) {
+    await new Promise((r) => setTimeout(r, 10_000));
+    const st = await api(box.id, { params: { fields: "status_code,status" } });
+    if (st.status_code === "FINISHED") break;
+    if (st.status_code === "ERROR" || st.status_code === "EXPIRED") throw new Error(`Instagram odrzucił film: ${st.status}`);
+    if (i >= 60) throw new Error("Instagram przetwarza film zbyt długo (ponad 10 minut).");
+  }
+  var creation = box.id;
+} catch (e) {
+  await cleanup();
+  throw e;
 }
 
 // 4. publikacja
-const pub = await api(`${ig}/media_publish`, { method: "POST", params: { creation_id: box.id } });
+const pub = await api(`${ig}/media_publish`, { method: "POST", params: { creation_id: creation } }).finally(cleanup);
 const info = await api(pub.id, { params: { fields: "permalink,timestamp" } });
 fs.writeFileSync(done, JSON.stringify({ id: pub.id, ...info, at: Date.now() }, null, 1));
 console.log("Opublikowano:", info.permalink);

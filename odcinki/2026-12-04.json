@@ -1,0 +1,90 @@
+{
+ "date": "Piątek, 4 grudnia 2026",
+ "scenes": [
+  {
+   "kind": "intro",
+   "title": "Co się dziś wydarzyło?",
+   "items": [
+    "Gołoledź na drogach",
+    "Trump o polskim pomyśle",
+    "Budżet na 2027 rok",
+    "Ceny paliw na weekend"
+   ],
+   "text": "Gołoledź na drogach, odpowiedź Trumpa i budżet na <2027|dwa tysiące dwudziesty siódmy> rok. Oto najważniejsze wiadomości z piątku, <4|czwartego> grudnia.",
+   "short": "Co się dziś wydarzyło?"
+  },
+  {
+   "tag": "Polska",
+   "title": "Gołoledź na drogach: 3 zabitych, 106 rannych",
+   "short": "Gołoledź na drogach",
+   "fact": "89 wypadków",
+   "factLabel": "wypadków na polskich drogach w czwartek",
+   "factAt": "89",
+   "text": "W czwartek na drogach doszło do <89|osiemdziesięciu dziewięciu> wypadków. Zginęły trzy osoby, <106|sto sześć> zostało rannych. Policja zanotowała <1859|tysiąc osiemset pięćdziesiąt dziewięć> kolizji, niemal dwa razy więcej niż zwykle. W piątek IMGW zapowiada m.in. lokalnie marznącą mżawkę.",
+   "color": "black",
+   "facts": [
+    [
+     "3",
+     "osoby zginęły"
+    ],
+    [
+     "106",
+     "osób rannych"
+    ]
+   ]
+  },
+  {
+   "tag": "Świat",
+   "title": "Trump o polskim pomyśle strącania rakiet nad Ukrainą",
+   "short": "Trump: „to ich sprawa”",
+   "fact": "41,7% przeciw",
+   "factLabel": "badanych przeciwko zestrzeliwaniu rakiet nad Ukrainą",
+   "factAt": "417%",
+   "text": "Donald Trump nie zadeklarował poparcia dla polskiego pomysłu zestrzeliwania rosyjskich rakiet nad Ukrainą. Powiedział, że decyzja zależy od nich. W sondażu przeciw jest <41,7%|czterdzieści jeden i siedem dziesiątych procent> badanych, a <32,7%|trzydzieści dwa i siedem dziesiątych procent> za.",
+   "color": "red",
+   "slug": "trump-o-polskim-pomysle-zestrzeliwania-rosyjskich-rakiet-nad-ukraina-to-ich-c97ab5",
+   "credit": "Archiwum · fot. Gage Skidmore / Wikimedia Commons, CC BY-SA 3.0"
+  },
+  {
+   "tag": "Gospodarka",
+   "title": "Sejm uchwalił budżet na 2027 rok",
+   "short": "Budżet przeszedł w Sejmie",
+   "fact": "281,2 mld zł",
+   "factLabel": "maksymalny deficyt budżetu na 2027 rok",
+   "factAt": "2027",
+   "text": "Sejm uchwalił budżet na <2027|dwa tysiące dwudziesty siódmy> rok. Za głosowało <236|dwustu trzydziestu sześciu> posłów, przeciw <206|dwustu sześciu>. Deficyt nie może przekroczyć <281,2|dwustu osiemdziesięciu jeden i dwóch dziesiątych> miliarda złotych. Ustawą zajmie się teraz Senat.",
+   "color": "yellow",
+   "slug": "sejm-uchwalil-budzet-na-2027-rok-deficyt-do-281-2-mld-zl-glosowalo-236-0dd859",
+   "credit": "Zdjęcie ilustracyjne · fot. Hansjörg Keller / Unsplash"
+  },
+  {
+   "tag": "Gospodarka",
+   "title": "Maksymalne ceny paliw na weekend 5–7 grudnia",
+   "short": "Paliwo trochę tańsze",
+   "fact": "5,98 zł",
+   "factLabel": "maks. cena benzyny 95 od 5 do 7 grudnia",
+   "factAt": "95",
+   "text": "Minister energii ogłosił maksymalne ceny paliw od soboty do poniedziałku. Litr benzyny <95|dziewięćdziesiąt pięć> ma kosztować najwyżej <5,98|pięć złotych dziewięćdziesiąt osiem groszy>, diesel najwyżej <7,22|siedem złotych dwadzieścia dwa grosze>. To nieznacznie mniej niż w piątek.",
+   "color": "cream",
+   "slug": "maksymalne-ceny-paliw-na-weekend-benzyna-95-do-5-98-zl-diesel-do-7-22-20effa",
+   "credit": "Zdjęcie ilustracyjne · fot. engin akyurt / Unsplash"
+  },
+  {
+   "tag": "Muzyka",
+   "title": "Bedoes 2115 zagra na Stadionie Narodowym",
+   "short": "Bedoes na Narodowym",
+   "fact": "28.08.2027",
+   "factLabel": "solowy koncert na Stadionie Narodowym",
+   "factAt": "28",
+   "text": "Raper Bedoes <2115|dwa tysiące sto piętnaście> zagra solowy koncert na Stadionie Narodowym w Warszawie. Koncert odbędzie się <28|dwudziestego ósmego> sierpnia <2027|dwa tysiące dwudziestego siódmego> roku. Bilety ruszą w sprzedaż w niedzielę o <12:00|dwunastej>.",
+   "color": "red",
+   "slug": "bedoes-2115-zagra-na-stadionie-narodowym-28-sierpnia-2027-bilety-od-6-182c3d",
+   "credit": "Archiwum · fot. Chicken4War / Wikimedia Commons, CC BY-SA 4.0"
+  },
+  {
+   "kind": "outro",
+   "title": "Więcej na naglobie.pl",
+   "text": "Po więcej wiadomości zapraszamy na naglobie<.pl| kropka pe el>. Obserwuj nas i bądź na bieżąco."
+  }
+ ]
+}
