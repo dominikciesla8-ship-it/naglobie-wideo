@@ -22,7 +22,7 @@ async function notify(subject, text) {
 
 // GitHub uruchamia o stałej godzinie UTC (dwa wpisy: czas zimowy i letni) — działa tylko ten, który wypada ok. 19:00 w Polsce
 const hour = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(Date.now());
-if (process.argv.includes("--o-19") && hour !== 19 && hour !== 20) {
+if (process.argv.includes("--o-19") && hour !== 19) {
   log(`Teraz w Polsce jest ${hour}:xx — to nie pora na film, pomijam.`);
   process.exit(0);
 }
