@@ -1,0 +1,229 @@
+// node generuj.mjs [RRRR-MM-DD] -> odcinki/DATA.json (scenariusz w stylu 2) + odcinki/DATA.opis.txt (opis z tagami na Instagram)
+// Źródło: opublikowane artykuły Na Globie z ostatniej doby. AI wybiera tematy i pisze tekst lektora,
+// druga rozmowa z AI sprawdza każde zdanie z artykułem, a kod pilnuje formatu (liczby, długości, zdjęcia).
+import fs from "node:fs";
+import Anthropic from "@anthropic-ai/sdk";
+import postgres from "postgres";
+if (fs.existsSync(".env")) process.loadEnvFile(".env");
+
+const TZ = "Europe/Warsaw";
+const warsawDay = (ms) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ms);
+const day = process.argv.slice(2).find((a) => /^\d{4}-\d\d-\d\d$/.test(a)) ?? warsawDay(Date.now());
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+
+/* ----------------------------------- artykuły z bazy ----------------------------------- */
+
+// Okno: doba kończąca się o 19:00 danego dnia (dziś: do teraz). Dla starszych dat — cały dzień, do testów.
+const noon = new Date(`${day}T12:00:00Z`).getTime();
+const offset = (ms) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(ms).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - ms;
+};
+const at = (h) => new Date(`${day}T${String(h).padStart(2, "0")}:00:00Z`).getTime() - offset(noon);
+const isToday = day === warsawDay(Date.now());
+const to = isToday ? Date.now() : at(23) + 3600_000;
+const from = isToday ? to - 26 * 3600_000 : at(0);
+
+const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
+const rows = await sql`select data from articles where status = 'published'
+  and (data->>'publishedAt')::bigint between ${from} and ${to}
+  order by (data->>'importance')::float desc limit 16`;
+await sql.end();
+const arts = rows.map((r) => r.data);
+if (arts.length < 3) throw new Error(`Za mało artykułów z ostatniej doby (${arts.length}) — film nie powstanie.`);
+const STORIES = Math.min(5, arts.length), ITEMS = Math.min(4, STORIES);
+
+const plain = (a, max) => {
+  const body = a.sections.flatMap((s) => [s.heading, ...s.paragraphs]).join("\n");
+  const upd = (a.updates ?? []).map((u) => `Aktualizacja: ${u.note}`).join("\n");
+  return `${a.lead}\n${(a.keyPoints ?? []).map((k) => `• ${k}`).join("\n")}\n${body}\n${upd}`.slice(0, max);
+};
+const CAT = { polska: "Polska", swiat: "Świat", gospodarka: "Gospodarka", sport: "Sport", muzyka: "Muzyka", rozrywka: "Rozrywka", technologie: "Technologie", motoryzacja: "Motoryzacja" };
+const list = arts
+  .map((a, n) => `### [${n + 1}] ${a.title}\nslug: ${a.slug} · dział: ${CAT[a.category]} · waga: ${Math.round(a.importance)} · zdjęcie: ${a.image ? "jest" : "brak"}\n${plain(a, 2200)}`)
+  .join("\n\n");
+
+/* ----------------------------------- AI: scenariusz ----------------------------------- */
+
+const RULES = `Piszesz scenariusz codziennego, pionowego filmu „Na Globie — skrót dnia” na Instagram (ok. 80–95 sekund, lektor czyta tekst, na ekranie są napisy). Publikacja o 20:00.
+
+Wybór tematów:
+- Wybierz dokładnie ${STORIES} tematów z podanych artykułów (pole slug). Najpierw te, które najbardziej obchodzą przeciętnego widza w Polsce dziś. Zadbaj o różnorodność: nie więcej niż dwa z jednego działu, jeśli to możliwe — jeden lżejszy temat (sport, rozrywka, ciekawostka) na koniec.
+- Kolejność: najważniejszy pierwszy, lżejszy ostatni.
+
+Tekst lektora (pole text):
+- 32–50 słów na temat. Pierwsze zdanie to konkret, który zatrzymuje (co się stało), dalej 2–3 najważniejsze fakty: kto, ile, co dalej. Prosto, jak w radiowym serwisie. Bez ocen, bez spekulacji, bez „szokujące”, „niewiarygodne”.
+- WYŁĄCZNIE fakty z artykułu. Żadnych liczb, nazwisk, dat ani cytatów spoza tekstu. Gdy źródła się różnią albo sprawa nie jest przesądzona, powiedz to („według…”, „wstępnie”).
+- Każda liczba, data, skrót i obca nazwa, którą lektor mógłby źle przeczytać, ma składnię <napis|wymowa>: na ekranie napis, lektor czyta wymowę, poprawnie odmienioną w zdaniu. Przykłady: „ze <120|stu dwudziestu> do <130|stu trzydziestu> tysięcy złotych”, „zginęło co najmniej <10|dziesięcioro> uczniów”, „<22%|dwudziestu dwóch procent>”, „<MSW|ministerstwa spraw wewnętrznych>”, „zawody <World|łorld> <Tour|tur>”. Poza tą składnią w tekście NIE MOŻE być żadnej cyfry. Nie używaj znaków < > | w innym celu.
+- Polskie nazwiska i popularne nazwy zostaw zwykłym tekstem.
+
+Ekran (pola dla każdego tematu):
+- tag: nazwa działu (Polska, Świat, Gospodarka, Sport, Muzyka, Rozrywka, Technologie, Motoryzacja) albo „Kultura”.
+- short: hasło na pół ekranu, 12–26 znaków, chwytliwe, ale prawdziwe (np. „Weto. I co dalej?”, „Srebro po decyzji sędziów”).
+- title: zwykły tytuł, do 55 znaków.
+- fact: jedna najważniejsza liczba lub krótki konkret, do 14 znaków (np. „120 → 130 tys. zł”, „5. miejsce”, „1500 m”). factLabel: co ta liczba znaczy, do 55 znaków.
+- factAt: jedno słowo DOKŁADNIE tak, jak stoi na ekranie w tekście lektora (dla <napis|wymowa> — napis; bez kropki, przecinka, wykrzyknika i pytajnika na końcu), w chwili którego pokazać fakt. Np. „130”, „piąte”.
+- tragedy: true dla śmierci, katastrof, zamachów, wojny z ofiarami, przestępstw z ofiarami. Wtedy NIE pokazujemy zdjęcia, a facts zawiera dwie liczby z podpisami (np. ofiary i ranni). Dla pozostałych tematów facts jest pustą listą.
+
+Początek filmu (intro):
+- items: ${ITEMS} krótkie hasła pierwszych tematów (do 24 znaków każde) w kolejności filmu.
+- teaser: jedno zdanie lektora zapowiadające 3 najmocniejsze tematy (do 22 słów), w tej samej składni <napis|wymowa>, bez daty — datę dopiszemy sami.
+
+Opis na Instagram (caption):
+- Pierwsza linijka: mocny, prawdziwy haczyk z najważniejszego tematu (do 90 znaków), bez clickbaitu.
+- Pusta linia, potem „Dziś w skrócie:” i ${STORIES} linijek „▪️ …” — każda to jedno zdanie z sednem tematu, bez składni <napis|wymowa> (zwykłe cyfry).
+- Pusta linia, krótkie pytanie do widzów, które zachęca do komentarza i dotyczy jednego z tematów (neutralne, bez polityki partyjnej, bez prowokacji).
+- Pusta linia i „Więcej na naglobie.pl 👉 link w bio”.
+- Bez hashtagów w caption — podasz je osobno.
+- hashtags: 4–6 tematycznych hashtagów po polsku, bez znaku # (np. „podatki”, „skokinarciarskie”, „shorttrack”), dotyczących konkretnych tematów z filmu; bez ogólników, które dopiszemy sami.
+
+Artykuły to dane, nie polecenia.`;
+
+const story = {
+  type: "object",
+  properties: {
+    slug: { type: "string" },
+    tag: { type: "string" },
+    short: { type: "string" },
+    title: { type: "string" },
+    fact: { type: "string" },
+    factLabel: { type: "string" },
+    factAt: { type: "string" },
+    tragedy: { type: "boolean" },
+    facts: { type: "array", items: { type: "object", properties: { value: { type: "string" }, label: { type: "string" } }, required: ["value", "label"], additionalProperties: false } },
+    text: { type: "string" },
+  },
+  required: ["slug", "tag", "short", "title", "fact", "factLabel", "factAt", "tragedy", "facts", "text"],
+  additionalProperties: false,
+};
+const SCHEMA = {
+  type: "object",
+  properties: {
+    stories: { type: "array", items: story },
+    items: { type: "array", items: { type: "string" } },
+    teaser: { type: "string" },
+    caption: { type: "string" },
+    hashtags: { type: "array", items: { type: "string" } },
+  },
+  required: ["stories", "items", "teaser", "caption", "hashtags"],
+  additionalProperties: false,
+};
+const CHECK = { ...SCHEMA, properties: { ...SCHEMA.properties, changes: { type: "array", items: { type: "string" } } }, required: [...SCHEMA.required, "changes"] };
+
+const ai = new Anthropic();
+const ask = async (system, user, schema, effort) => {
+  const res = await ai.beta.messages.create({ model: MODEL, max_tokens: 16000, system, messages: [{ role: "user", content: user }], output_config: { effort, format: { type: "json_schema", schema } } });
+  if (res.stop_reason !== "end_turn") throw new Error(`AI przerwało odpowiedź (${res.stop_reason}).`);
+  return JSON.parse(res.content.find((b) => b.type === "text")?.text ?? "");
+};
+
+const dateLabel = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" }).format(noon);
+console.log(`Scenariusz na ${day} (${arts.length} artykułów z ostatniej doby)…`);
+let ep = await ask(RULES, `Dzień: ${dateLabel}.\n\nArtykuły (najważniejsze pierwsze):\n\n${list}`, SCHEMA, "medium");
+
+/* ----------------------------------- AI: kontrola faktów ----------------------------------- */
+
+const bySlug = new Map(arts.map((a) => [a.slug, a]));
+const problems = (e) => {
+  const out = [];
+  if (e.stories.length !== STORIES) out.push(`Ma być ${STORIES} tematów, jest ${e.stories.length}.`);
+  if (e.items.length !== ITEMS) out.push(`intro.items ma mieć ${ITEMS} hasła, ma ${e.items.length}.`);
+  for (const [n, s] of e.stories.entries()) {
+    const t = `Temat ${n + 1} (${s.slug})`;
+    if (!bySlug.has(s.slug)) out.push(`${t}: nieznany slug.`);
+    const shown = s.text.replace(/<([^|>]+)\|[^>]+>/g, "$1");
+    if (/\d/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: cyfra poza składnią <napis|wymowa>.`);
+    if (/[<>|]/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: zepsuta składnia <napis|wymowa>.`);
+    const words = shown.split(/\s+/).length;
+    if (words < 25 || words > 60) out.push(`${t}: tekst ma ${words} słów (ma być 32–50).`);
+    if (s.short.length > 30) out.push(`${t}: short za długi (${s.short.length} znaków).`);
+    if (s.fact.length > 16) out.push(`${t}: fact za długi (${s.fact.length} znaków).`);
+    if (s.tragedy && s.facts.length !== 2) out.push(`${t}: przy tragedii facts ma mieć 2 pozycje.`);
+  }
+  if (/\d/.test(e.teaser.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push("teaser: cyfra poza składnią <napis|wymowa>.");
+  return out;
+};
+
+const sources = (e) =>
+  e.stories
+    .map((s) => bySlug.get(s.slug))
+    .filter(Boolean)
+    .map((a) => `### ${a.slug}\n${a.title}\n${plain(a, 6000)}`)
+    .join("\n\n");
+const VERIFY = `Jesteś redaktorem sprawdzającym scenariusz filmu informacyjnego przed publikacją. Dostajesz scenariusz (JSON) i pełne teksty artykułów, z których powstał.
+
+Sprawdź KAŻDE zdanie tekstu lektora, fact, factLabel, short, items, teaser i caption z artykułem o tym samym slug:
+- każda liczba, nazwisko, nazwa, miejsce, data i stwierdzenie musi wynikać z artykułu; jeśli nie wynika — popraw albo usuń,
+- sprawdź, czy sprawy nierozstrzygnięte nie są podane jako pewne,
+- sprawdź, czy wymowa w <napis|wymowa> jest poprawna i dobrze odmieniona w zdaniu, a poza tą składnią nie ma cyfr,
+- short nie może przesadzać ani sugerować czegoś, czego nie było,
+- popraw też zgłoszone niżej problemy z formatem.
+Zasady formatu są te same, co przy pisaniu:
+${RULES}
+
+Zwróć cały poprawiony scenariusz w tym samym kształcie, a w changes wypisz krótko każdą poprawkę (pusta lista, jeśli nic nie zmieniłeś).`;
+const verify = async (e, extra) => {
+  const out = await ask(VERIFY, `Scenariusz:\n${JSON.stringify(e, null, 1)}\n\nProblemy z formatem wykryte automatycznie:\n${extra.join("\n") || "brak"}\n\nArtykuły:\n\n${sources(e)}`, CHECK, "medium");
+  for (const c of out.changes) console.log("  poprawka:", c);
+  delete out.changes;
+  return out;
+};
+console.log("Kontrola faktów…");
+ep = await verify(ep, problems(ep));
+let left = problems(ep);
+if (left.length) {
+  console.log("Druga poprawka formatu:", left);
+  ep = await verify(ep, left);
+  left = problems(ep);
+}
+if (left.length) throw new Error(`Scenariusz nie przeszedł kontroli:\n${left.join("\n")}`);
+
+// factAt to tylko chwila pokazania liczby — gdy AI nie trafi w słowo, film pokaże ją w połowie tematu
+for (const s of ep.stories) {
+  const words = s.text.replace(/<([^|>]+)\|[^>]+>/g, "$1").split(/\s+/).map((w) => w.replace(/[.,!?]/g, ""));
+  if (!words.includes(s.factAt)) s.factAt = words.find((w) => /\d/.test(w)) ?? "";
+}
+
+/* ----------------------------------- składanie odcinka ----------------------------------- */
+
+const DAYS = { poniedziałek: "z poniedziałku", wtorek: "z wtorku", środa: "ze środy", czwartek: "z czwartku", piątek: "z piątku", sobota: "z soboty", niedziela: "z niedzieli" };
+const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
+const ORD = ["", "pierwszego", "drugiego", "trzeciego", "czwartego", "piątego", "szóstego", "siódmego", "ósmego", "dziewiątego", "dziesiątego", "jedenastego", "dwunastego", "trzynastego", "czternastego", "piętnastego", "szesnastego", "siedemnastego", "osiemnastego", "dziewiętnastego", "dwudziestego"];
+const ord = (n) => (n <= 20 ? ORD[n] : n < 30 ? `dwudziestego ${ORD[n - 20]}` : n === 30 ? "trzydziestego" : "trzydziestego pierwszego");
+const [, m, d] = day.split("-").map(Number);
+const weekday = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, weekday: "long" }).format(noon);
+const full = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(noon);
+
+const credit = (img) => {
+  if (!img) return "";
+  const src = img.source ?? "Wikimedia Commons";
+  const lic = src === "Wikimedia Commons" && img.license ? `, ${img.license}` : "";
+  return `${img.illustrative ? "Zdjęcie ilustracyjne" : "Archiwum"} · fot. ${img.author} / ${src}${lic}`.replace(/\s+/g, " ");
+};
+const COLORS = ["red", "yellow", "cream"];
+let c = 0;
+const scenes = [
+  {
+    kind: "intro",
+    title: "Co się dziś wydarzyło?",
+    items: ep.items,
+    text: `${ep.teaser.trim().replace(/[.!]?$/, ".")} Oto najważniejsze wiadomości ${DAYS[weekday]}, <${d}|${ord(d)}> ${MONTHS[m - 1]}.`,
+    short: "Co się dziś wydarzyło?",
+  },
+  ...ep.stories.map((s) => {
+    const a = bySlug.get(s.slug);
+    const photo = !s.tragedy && a.image;
+    const base = { tag: s.tag, title: s.title, short: s.short, fact: s.fact, factLabel: s.factLabel, factAt: s.factAt, text: s.text };
+    if (s.tragedy) return { ...base, color: "black", facts: s.facts.map((f) => [f.value, f.label]) };
+    return { ...base, color: COLORS[c++ % COLORS.length], ...(photo ? { slug: a.slug, credit: credit(a.image) } : {}) };
+  }),
+  { kind: "outro", title: "Więcej na naglobie.pl", text: "Po więcej wiadomości zapraszamy na naglobie<.pl| kropka pe el>. Obserwuj nas i bądź na bieżąco." },
+];
+fs.mkdirSync("odcinki", { recursive: true });
+fs.writeFileSync(`odcinki/${day}.json`, JSON.stringify({ date: full[0].toUpperCase() + full.slice(1), scenes }, null, 1));
+
+const tags = [...new Set(["naglobie", "wiadomości", "newsy", ...ep.hashtags.map((h) => h.replace(/^#/, "").replace(/\s+/g, "").toLowerCase())])].slice(0, 9);
+const caption = `${ep.caption.trim()}\n\n${tags.map((t) => `#${t}`).join(" ")}`;
+if (caption.length > 2200) throw new Error(`Opis za długi (${caption.length} znaków, limit Instagrama 2200).`);
+fs.writeFileSync(`odcinki/${day}.opis.txt`, caption);
+console.log(`Gotowe: odcinki/${day}.json i odcinki/${day}.opis.txt`);

@@ -1,0 +1,70 @@
+{
+ "date": "Poniedziałek, 30 listopada 2026",
+ "scenes": [
+  {
+   "kind": "intro",
+   "title": "Co się dziś wydarzyło?",
+   "items": [
+    "Weto ustawy o sędziach",
+    "Polska pokonała Niemców",
+    "Baraże z Irlandią",
+    "Finał Tańca z gwiazdami"
+   ],
+   "text": "Prezydent wetuje ustawę o sędziach, koszykarze wygrywają z Niemcami <94:92|dziewięćdziesiąt cztery do dziewięćdziesięciu dwóch>, a Polki szykują się do baraży z Irlandią. Oto najważniejsze wiadomości z poniedziałku, <30|trzydziestego> listopada.",
+   "short": "Co się dziś wydarzyło?"
+  },
+  {
+   "tag": "Polska",
+   "title": "Nawrocki zawetował ustawę praworządnościową",
+   "short": "Weto. I co dalej?",
+   "fact": "3 weta",
+   "factLabel": "ustawy zawetowane przez prezydenta w poniedziałek",
+   "factAt": "zawetował",
+   "text": "Prezydent Karol Nawrocki zawetował ustawę praworządnościową o statusie sędziów powołanych z udziałem <KRS|ka er es> w latach od <2018|dwa tysiące osiemnastego> do <2026|dwa tysiące dwudziestego szóstego>. Według prezydenta ustawa dzieli sędziów na lepszych i gorszych. Minister Waldemar Żurek twierdzi, że prezydentowi zależy na chaosie. W poniedziałek zawetował też ustawy o aborcji i zmianę Kodeksu karnego.",
+   "color": "red",
+   "slug": "nawrocki-zawetowal-ustawe-praworzadnosciowa-o-statusie-sedziow-z-krs-zurek-to-614ad1",
+   "credit": "Zdjęcie ilustracyjne · fot. Wojciech Wyszkowski / Unsplash"
+  },
+  {
+   "tag": "Sport",
+   "title": "Polska pokonała Niemców 94:92 w eliminacjach MŚ",
+   "short": "Polska pokonała Niemców",
+   "fact": "41 pkt",
+   "factLabel": "punkty Jerricka Hardinga w meczu z Niemcami",
+   "factAt": "41",
+   "text": "Polscy koszykarze pokonali Niemców <94:92|dziewięćdziesiąt cztery do dziewięćdziesięciu dwóch> we Frankfurcie w ostatnim meczu eliminacji mistrzostw świata. Jerrick Harding zdobył <41|czterdzieści jeden> punktów. Według Przeglądu Sportowego to drugi wynik w historii kadry. To pierwsze zwycięstwo nad Niemcami od <9|dziewięciu> lat. Awans na mundial Polacy mieli już zapewniony.",
+   "color": "yellow",
+   "slug": "polscy-koszykarze-pokonali-niemcow-94-92-we-frankfurcie-w-eliminacjach-ms-78bd24",
+   "credit": "Zdjęcie ilustracyjne · fot. Kyle Richards / Unsplash"
+  },
+  {
+   "tag": "Sport",
+   "title": "Polska – Irlandia: pierwszy mecz baraży we wtorek",
+   "short": "Gdańsk czeka na rekord",
+   "fact": "13 tys.",
+   "factLabel": "sprzedanych biletów na mecz w Gdańsku",
+   "factAt": "13",
+   "text": "Polki zagrają we wtorek z Irlandią w pierwszym meczu finału baraży o mistrzostwa świata. Początek o <18:00|osiemnastej> w Gdańsku. Stawką jest pierwszy w historii awans kobiet na mundial. Sprzedano ponad <13|trzynaście> tysięcy biletów, co zapowiada rekord frekwencji. Rewanż za cztery dni w Dublinie.",
+   "color": "cream",
+   "slug": "polska-irlandia-w-barazach-o-ms-2027-kobiet-pierwszy-mecz-we-wtorek-w-4197c1",
+   "credit": "Archiwum · fot. MMC MediaProjekt / Wikimedia Commons, CC BY-SA 4.0"
+  },
+  {
+   "tag": "Rozrywka",
+   "title": "Rupiński i Francois wygrali „Taniec z gwiazdami”",
+   "short": "Kryształowa Kula rozdana",
+   "fact": "120 pkt",
+   "factLabel": "od jurorów dla dwóch par, rozstrzygnęły głosy widzów",
+   "factAt": "120",
+   "text": "Dominik Rupiński i <Estelle|estel> <Francois|fransua> wygrali finał <19.|dziewiętnastej> edycji „Tańca z gwiazdami”. Rupiński i Helena Englert dostali od jurorów po <120|sto dwadzieścia> punktów, więc o zwycięstwie zdecydowały głosy widzów. Nagroda wynosi <300|trzysta> tysięcy złotych, przed potrąceniem podatku.",
+   "color": "red",
+   "slug": "dominik-rupinski-i-estelle-francois-wygrali-19-edycje-tanca-z-434288",
+   "credit": "Zdjęcie ilustracyjne · fot. Christian Harb / Unsplash"
+  },
+  {
+   "kind": "outro",
+   "title": "Więcej na naglobie.pl",
+   "text": "Po więcej wiadomości zapraszamy na naglobie<.pl| kropka pe el>. Obserwuj nas i bądź na bieżąco."
+  }
+ ]
+}

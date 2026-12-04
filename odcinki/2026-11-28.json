@@ -1,0 +1,90 @@
+{
+ "date": "Sobota, 28 listopada 2026",
+ "scenes": [
+  {
+   "kind": "intro",
+   "title": "Co się dziś wydarzyło?",
+   "items": [
+    "Spór o podatki po wecie",
+    "Tragedia w Afganistanie",
+    "Rekord Anny Twardosz",
+    "Srebro w Szanghaju"
+   ],
+   "text": "Spór o podatki, tragedia przy szkole w Afganistanie i rekord polskiej skoczkini. Oto najważniejsze wiadomości z soboty, <28|dwudziestego ósmego> listopada.",
+   "short": "Co się dziś wydarzyło?"
+  },
+  {
+   "tag": "Polska",
+   "title": "Rząd chce odrzucić weto w sprawie PIT i CIT",
+   "slug": "rzad-chce-glosowania-nad-odrzuceniem-weta-nawrockiego-do-ustawy-o-pit-i-426d70",
+   "credit": "Archiwum · fot. Marcin Białek / Wikimedia Commons, CC BY-SA 3.0",
+   "fact": "120 → 130 tys. zł",
+   "factLabel": "pierwszy próg podatkowy w ustawie",
+   "text": "Rząd zapowiada próbę odrzucenia weta prezydenta Karola Nawrockiego do zmian w podatkach. Ustawa podnosiła pierwszy próg ze <120|stu dwudziestu> do <130|stu trzydziestu> tysięcy złotych, a <CIT|cit> dla największych firm do <22%|dwudziestu dwóch procent>. Rząd mówi o stracie dla <3,5|trzech i pół> miliona osób. Prezydent odpowiada, że ustawa daje niewielu, a większości odbiera.",
+   "short": "Weto. I co dalej?",
+   "factAt": "130",
+   "color": "red"
+  },
+  {
+   "tag": "Świat",
+   "title": "Wybuch przy szkole w Afganistanie",
+   "plate": "Asadabad",
+   "plateSub": "prowincja Kunar, Afganistan",
+   "text": "Afganistan. W mieście Asadabad doszło do wybuchu w pobliżu szkoły. Według talibskiego <MSW|ministerstwa spraw wewnętrznych> zginęło co najmniej <10|dziesięcioro> uczniów, a <110|sto dziesięć> osób zostało rannych. Rzecznik resortu wskazuje na zaniedbania w składzie materiałów wybuchowych. Lokalny urzędnik mówi, że przyczyny jeszcze nie ustalono.",
+   "short": "Wybuch przy szkole",
+   "factAt": "10",
+   "color": "black",
+   "facts": [
+    [
+     "10",
+     "uczniów nie żyje (co najmniej)"
+    ],
+    [
+     "110",
+     "osób rannych"
+    ]
+   ]
+  },
+  {
+   "tag": "Sport",
+   "title": "Anna Twardosz piąta w Pucharze Świata",
+   "slug": "anna-twardosz-piata-w-pucharze-swiata-w-hinzenbach-to-rekord-polski-wsrod-2a1da5",
+   "credit": "Archiwum · fot. Tournasol7 / Wikimedia Commons, CC BY-SA 4.0",
+   "fact": "5. miejsce",
+   "factLabel": "najlepszy wynik polskiej skoczkini w PŚ",
+   "text": "Historyczny wynik w skokach. Anna Twardosz zajęła piąte miejsce w konkursie Pucharu Świata w Hinzenbach. Tak wysoko nie była jeszcze żadna polska skoczkini. Wygrała Austriaczka Lisa Fettner.",
+   "short": "Tak wysoko nie była żadna Polka",
+   "factAt": "piąte",
+   "color": "yellow"
+  },
+  {
+   "tag": "Sport",
+   "title": "Michał Niewiński ze srebrem w Szanghaju",
+   "slug": "michal-niewinski-ze-srebrem-na-1500-m-w-szanghaju-pierwszy-medal-polaka-na-tym-ab3ce2",
+   "credit": "Zdjęcie ilustracyjne · fot. Timo Spunkmeyer / Unsplash",
+   "fact": "1500 m",
+   "factLabel": "pierwszy medal Polaka na tym dystansie w World Tourze",
+   "text": "Srebro w short tracku! Michał Niewiński był drugi na <1500|tysiąc pięćset> metrów w zawodach <World|łorld> <Tour|tur> w Szanghaju. Linię mety minął jako trzeci, ale sędziowie ukarali Włocha za przeszkadzanie Polakowi.",
+   "short": "Srebro po decyzji sędziów",
+   "factAt": "1500",
+   "color": "cream"
+  },
+  {
+   "tag": "Kultura",
+   "title": "Ranking „Wprost”: Podsiadło najwyżej z muzyków",
+   "slug": "ranking-wprost-2026-skolim-na-39-miejscu-przed-taco-bd9c92",
+   "credit": "Zdjęcie ilustracyjne · fot. Yvette de Wit / Unsplash",
+   "fact": "22. miejsce",
+   "factLabel": "Dawid Podsiadło wśród najbardziej wpływowych Polaków",
+   "text": "Na koniec ranking najbardziej wpływowych Polaków tygodnika Wprost. Pierwsze miejsce podzielili Karol Nawrocki i Donald Tusk. Z muzyków najwyżej jest Dawid Podsiadło, a Skolim wyprzedził Taco Hemingwaya.",
+   "short": "Kto jest najbardziej wpływowy?",
+   "factAt": "muzyków",
+   "color": "red"
+  },
+  {
+   "kind": "outro",
+   "title": "Więcej na naglobie.pl",
+   "text": "Po więcej wiadomości zapraszamy na naglobie<.pl| kropka pe el>. Obserwuj nas i bądź na bieżąco."
+  }
+ ]
+}

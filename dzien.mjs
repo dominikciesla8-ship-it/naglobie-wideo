@@ -1,0 +1,52 @@
+// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 2) → o 20:00 Instagram.
+// Uruchamiane ok. 19:00. --teraz: publikuje od razu po zrobieniu filmu. --bez-publikacji: tylko scenariusz i film.
+// Wyłącznik: plik WSTRZYMAJ w folderze projektu — automat nic nie robi, dopóki go nie usuniesz.
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+if (fs.existsSync(".env")) process.loadEnvFile(".env");
+
+const TZ = "Europe/Warsaw";
+const day = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(Date.now());
+const now = process.argv.includes("--teraz"), dry = process.argv.includes("--bez-publikacji");
+const log = (...a) => console.log(new Date().toLocaleTimeString("pl-PL", { timeZone: TZ }), ...a);
+const run = (script, ...args) => execFileSync(process.execPath, [script, ...args], { stdio: "inherit" });
+
+async function notify(subject, text) {
+  if (!process.env.RESEND_API_KEY || !process.env.REPORT_EMAIL) return;
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: process.env.REPORT_FROM || "Na Globie <onboarding@resend.dev>", to: [process.env.REPORT_EMAIL], subject, text }),
+  }).catch(() => {});
+}
+
+// GitHub uruchamia o stałej godzinie UTC (dwa wpisy: czas zimowy i letni) — działa tylko ten, który wypada ok. 19:00 w Polsce
+const hour = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(Date.now());
+if (process.argv.includes("--o-19") && hour !== 19 && hour !== 20) {
+  log(`Teraz w Polsce jest ${hour}:xx — to nie pora na film, pomijam.`);
+  process.exit(0);
+}
+if (fs.existsSync("WSTRZYMAJ")) {
+  log("Automat wstrzymany (plik WSTRZYMAJ) — dziś nic nie robię.");
+  process.exit(0);
+}
+try {
+  log(`Odcinek ${day}: scenariusz`);
+  if (!fs.existsSync(`odcinki/${day}.json`)) run("generuj.mjs", day);
+  log("Film");
+  if (!fs.existsSync(`out/${day}/film-2.mp4`)) run("render.mjs", day, "--styl=2");
+  if (dry) process.exit(0);
+  // Instagram nie ma planowania przez API — czekamy do 20:00 czasu polskiego
+  const hm = () => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now());
+  if (!now) while (hm() < "20:00") await new Promise((r) => setTimeout(r, 20_000));
+  if (fs.existsSync("WSTRZYMAJ")) throw new Error("Wstrzymano przed publikacją (plik WSTRZYMAJ).");
+  log("Instagram");
+  run("publikuj.mjs", day);
+  const info = JSON.parse(fs.readFileSync(`out/${day}/instagram.json`, "utf8"));
+  await notify(`Na Globie: skrót dnia na Instagramie`, `Film z ${day} opublikowany: ${info.permalink}\n\nOpis:\n${fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8")}`);
+  log("Gotowe");
+} catch (e) {
+  log("BŁĄD:", e.message);
+  await notify(`Na Globie: skrót dnia NIE poszedł (${day})`, `Automat filmu zatrzymał się z błędem:\n\n${e.message}\n\nFilm i opis (jeśli powstały) są w folderze naglobie-wideo.`);
+  process.exit(1);
+}

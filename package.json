@@ -1,0 +1,1 @@
+{"name":"naglobie-wideo","private":true,"type":"module","scripts":{"film":"node render.mjs"},"dependencies":{"@anthropic-ai/sdk":"^0.133.0","postgres":"^3.4.10","puppeteer-core":"^25.19.0"}}

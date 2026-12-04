@@ -1,0 +1,51 @@
+name: Skrót dnia na Instagram
+on:
+  schedule:
+    - cron: "15 18 * * *" # 19:15 czasu polskiego zimą
+    - cron: "15 17 * * *" # 19:15 czasu polskiego latem
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: "Tryb"
+        type: choice
+        options: [bez-publikacji, teraz]
+        default: bez-publikacji
+concurrency: skrot-dnia
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci
+      - name: Scenariusz, film i publikacja
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then node dzien.mjs --o-19
+          else node dzien.mjs --${{ inputs.tryb }}; fi
+      - name: Film i opis do pobrania
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skrot-dnia
+          path: |
+            out/*/film-2.mp4
+            out/*/instagram.json
+            odcinki/*.opis.txt
+            odcinki/*.json
+          retention-days: 14
+          if-no-files-found: ignore
