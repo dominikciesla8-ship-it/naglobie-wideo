@@ -22,8 +22,24 @@ async function notify(subject, text) {
 
 // GitHub uruchamia o stałej godzinie UTC (dwa wpisy: czas zimowy i letni) — działa tylko ten, który wypada ok. 19:00 w Polsce
 const hour = +new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(Date.now());
-if (process.argv.includes("--o-19") && hour !== 19) {
+// --o-19: start z harmonogramu. GitHub potrafi spóźnić się z uruchomieniem nawet o godzinę, więc
+// przyjmujemy start między 19:00 a 22:59; spóźniony przebieg publikuje od razu po zrobieniu filmu.
+if (process.argv.includes("--o-19") && (hour < 19 || hour > 22)) {
   log(`Teraz w Polsce jest ${hour}:xx — to nie pora na film, pomijam.`);
+  process.exit(0);
+}
+// Czy dzisiejszy skrót już jest na Instagramie? (chroni przed podwójnym postem, gdy oba wpisy harmonogramu trafią w okno)
+async function postedToday() {
+  const { IG_USER_ID: ig, IG_TOKEN: token } = process.env;
+  if (!ig || !token) return false;
+  const q = new URLSearchParams({ fields: "timestamp", limit: "5", access_token: token });
+  const j = await (await fetch(`https://graph.facebook.com/v24.0/${ig}/media?${q}`)).json();
+  if (j.error) throw new Error(`Instagram: ${j.error.message}`);
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
+  return (j.data ?? []).some((m) => fmt.format(new Date(m.timestamp)) === day);
+}
+if (!dry && (await postedToday())) {
+  log("Dzisiejszy skrót już jest na Instagramie — nic nie robię.");
   process.exit(0);
 }
 if (fs.existsSync("WSTRZYMAJ")) {

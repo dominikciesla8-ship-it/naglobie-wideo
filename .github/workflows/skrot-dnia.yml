@@ -1,8 +1,8 @@
 name: Skrót dnia na Instagram
 on:
   schedule:
-    - cron: "15 18 * * *" # 19:15 czasu polskiego zimą
-    - cron: "15 17 * * *" # 19:15 czasu polskiego latem
+    - cron: "5 18 * * *" # 19:05 czasu polskiego zimą (latem 20:05 — wtedy tylko dubel, który sam się pomija)
+    - cron: "5 17 * * *" # 19:05 czasu polskiego latem (zimą 18:05 — pomijany)
   workflow_dispatch:
     inputs:
       tryb:
