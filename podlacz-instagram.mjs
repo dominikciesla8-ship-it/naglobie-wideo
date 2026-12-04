@@ -33,7 +33,11 @@ const get = async (path, token, params = {}) => {
   return j;
 };
 
-const user = await hidden("Wklej token z Graph API Explorera i naciśnij Enter: ");
+// --schowek: token brany prosto ze schowka (skopiuj go w przeglądarce, potem uruchom skrypt)
+const user = process.argv.includes("--schowek")
+  ? execFileSync("pbpaste", { encoding: "utf8" }).trim()
+  : await hidden("Wklej token z Graph API Explorera i naciśnij Enter: ");
+if (process.argv.includes("--schowek")) console.log(`Token ze schowka (${user.length} znaków).`);
 if (user.length < 50) throw new Error("To nie wygląda na token — skopiuj całe pole „Access Token”.");
 
 const who = await get("me", user, { fields: "name" });
