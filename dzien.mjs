@@ -60,6 +60,16 @@ try {
   run("publikuj.mjs", day);
   const info = JSON.parse(fs.readFileSync(`out/${day}/instagram.json`, "utf8"));
   await notify(`Na Globie: skrót dnia na Instagramie`, `Film z ${day} opublikowany: ${info.permalink}\n\nOpis:\n${fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8")}`);
+  // TikTok (szkic w skrzynce) — jego błąd nie psuje Instagrama, tylko trafia do raportu
+  if (process.env.TIKTOK_CLIENT_KEY) {
+    log("TikTok");
+    try {
+      run("tiktok.mjs", day, "--szkic");
+    } catch (e) {
+      log("TikTok BŁĄD:", e.message);
+      await notify(`Na Globie: TikTok NIE dostał filmu (${day})`, `Instagram poszedł, ale wysyłka na TikToka się nie udała:\n\n${e.message}`);
+    }
+  }
   log("Gotowe");
 } catch (e) {
   log("BŁĄD:", e.message);
