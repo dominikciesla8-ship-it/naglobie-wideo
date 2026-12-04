@@ -36,6 +36,20 @@ try {
   await sql.end();
 }
 
+// zapis do panelu redakcji (naglobie.pl/redakcja/tiktok) — stamtąd kopiuje się opis do szkicu
+async function savePost(status, publishId) {
+  const db = postgres(DATABASE_URL, { max: 1, prepare: false, onnotice: () => {} });
+  try {
+    await db`CREATE TABLE IF NOT EXISTS tiktok_posts (day text PRIMARY KEY, caption text NOT NULL, mode text NOT NULL,
+      status text NOT NULL, publish_id text, created_at timestamptz NOT NULL DEFAULT now())`;
+    await db`INSERT INTO tiktok_posts (day, caption, mode, status, publish_id) VALUES (${day}, ${caption}, ${mode}, ${status}, ${publishId})
+      ON CONFLICT (day) DO UPDATE SET caption = EXCLUDED.caption, mode = EXCLUDED.mode, status = EXCLUDED.status,
+        publish_id = EXCLUDED.publish_id, created_at = now()`;
+  } finally {
+    await db.end();
+  }
+}
+
 const call = async (path, body) => {
   const r = await fetch(`${API}/${path}`, {
     method: "POST",
@@ -100,4 +114,5 @@ for (let i = 0; ; i++) {
   if (i >= 60) throw new Error(`TikTok przetwarza film zbyt długo (status ${st.status}).`);
 }
 fs.writeFileSync(done, JSON.stringify({ publish_id: init.publish_id, mode, status: st.status, ids: st.publicaly_available_post_id ?? null, at: Date.now() }, null, 1));
+await savePost(st.status, init.publish_id);
 console.log(st.status === "SEND_TO_USER_INBOX" ? "Film czeka w skrzynce TikToka — otwórz powiadomienie i opublikuj." : "Opublikowano na TikToku.");
