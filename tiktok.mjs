@@ -79,39 +79,39 @@ const caption = fs
   .slice(0, 2200);
 fs.writeFileSync(`odcinki/${day}.tiktok.txt`, caption);
 
-// 2. start wysyłki (cały plik jednym kawałkiem — do 64 MB wolno)
+// 2–4. wysyłka i czekanie na wynik. Zdarza się, że TikTok utknie w PROCESSING_UPLOAD na zawsze
+// (6.12 wisiało ponad 15 minut, a ponowna wysyłka przeszła w 40 s) — wtedy po 3 minutach wysyłamy od nowa, do 3 razy.
 const source_info = { source: "FILE_UPLOAD", video_size: size, chunk_size: size, total_chunk_count: 1 };
-let init;
-if (mode === "INBOX") init = await call("post/publish/inbox/video/init/", { source_info });
-else {
-  const creator = await call("post/publish/creator_info/query/");
-  if (!creator.privacy_level_options?.includes(mode))
-    throw new Error(`Konto nie pozwala teraz na tryb ${mode} (dostępne: ${creator.privacy_level_options?.join(", ")}).`);
-  init = await call("post/publish/video/init/", {
-    post_info: { title: caption, privacy_level: mode, disable_comment: false, disable_duet: false, disable_stitch: false, video_cover_timestamp_ms: 1500 },
-    source_info,
+let init, st;
+for (let attempt = 1; ; attempt++) {
+  if (mode === "INBOX") init = await call("post/publish/inbox/video/init/", { source_info });
+  else {
+    const creator = await call("post/publish/creator_info/query/");
+    if (!creator.privacy_level_options?.includes(mode))
+      throw new Error(`Konto nie pozwala teraz na tryb ${mode} (dostępne: ${creator.privacy_level_options?.join(", ")}).`);
+    init = await call("post/publish/video/init/", {
+      post_info: { title: caption, privacy_level: mode, disable_comment: false, disable_duet: false, disable_stitch: false, video_cover_timestamp_ms: 1500 },
+      source_info,
+    });
+  }
+  console.log(`Start wysyłki (${mode}, próba ${attempt}), id: ${init.publish_id}`);
+  const up = await fetch(init.upload_url, {
+    method: "PUT",
+    headers: { "Content-Type": "video/mp4", "Content-Length": String(size), "Content-Range": `bytes 0-${size - 1}/${size}` },
+    body: video,
   });
-}
-
-console.log(`Start wysyłki (${mode}), id: ${init.publish_id}`);
-// 3. wysyłka pliku
-const up = await fetch(init.upload_url, {
-  method: "PUT",
-  headers: { "Content-Type": "video/mp4", "Content-Length": String(size), "Content-Range": `bytes 0-${size - 1}/${size}` },
-  body: video,
-});
-if (!up.ok) throw new Error(`Wysyłka filmu na TikToka nie powiodła się: ${up.status} ${(await up.text()).slice(0, 300)}`);
-console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB, TikTok przetwarza film…`);
-
-// 4. czekamy na wynik (do 10 minut)
-let st;
-for (let i = 0; ; i++) {
-  await new Promise((r) => setTimeout(r, 10_000));
-  st = await call("post/publish/status/fetch/", { publish_id: init.publish_id });
-  console.log(`  ${(i + 1) * 10} s: ${st.status}${st.uploaded_bytes != null ? ` (${(st.uploaded_bytes / 1e6).toFixed(1)} MB)` : ""}`);
+  if (!up.ok) throw new Error(`Wysyłka filmu na TikToka nie powiodła się: ${up.status} ${(await up.text()).slice(0, 300)}`);
+  console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB, TikTok przetwarza film…`);
+  for (let i = 0; i < 18; i++) {
+    await new Promise((r) => setTimeout(r, 10_000));
+    st = await call("post/publish/status/fetch/", { publish_id: init.publish_id });
+    console.log(`  ${(i + 1) * 10} s: ${st.status}${st.uploaded_bytes != null ? ` (${(st.uploaded_bytes / 1e6).toFixed(1)} MB)` : ""}`);
+    if (st.status === "SEND_TO_USER_INBOX" || st.status === "PUBLISH_COMPLETE") break;
+    if (st.status === "FAILED") throw new Error(`TikTok odrzucił film: ${st.fail_reason}`);
+  }
   if (st.status === "SEND_TO_USER_INBOX" || st.status === "PUBLISH_COMPLETE") break;
-  if (st.status === "FAILED") throw new Error(`TikTok odrzucił film: ${st.fail_reason}`);
-  if (i >= 60) throw new Error(`TikTok przetwarza film zbyt długo (status ${st.status}).`);
+  if (attempt >= 3) throw new Error(`TikTok przetwarza film zbyt długo (status ${st.status}) — 3 próby bez skutku.`);
+  console.log("TikTok utknął na przetwarzaniu, wysyłam od nowa…");
 }
 fs.writeFileSync(done, JSON.stringify({ publish_id: init.publish_id, mode, status: st.status, ids: st.publicaly_available_post_id ?? null, at: Date.now() }, null, 1));
 await savePost(st.status, init.publish_id);
