@@ -60,6 +60,14 @@ try {
   run("publikuj.mjs", day);
   const info = JSON.parse(fs.readFileSync(`out/${day}/instagram.json`, "utf8"));
   await notify(`Na Globie: skrót dnia na Instagramie`, `Film z ${day} opublikowany: ${info.permalink}\n\nOpis:\n${fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8")}`);
+  // Facebook (rolka na fanpage'u) — jego błąd nie psuje Instagrama, tylko trafia do raportu
+  log("Facebook");
+  try {
+    run("facebook.mjs", day);
+  } catch (e) {
+    log("Facebook BŁĄD:", e.message);
+    await notify(`Na Globie: Facebook NIE dostał rolki (${day})`, `Instagram poszedł, ale rolka na Facebooka się nie udała:\n\n${e.message}`);
+  }
   // TikTok (szkic w skrzynce) — jego błąd nie psuje Instagrama, tylko trafia do raportu
   if (process.env.TIKTOK_CLIENT_KEY) {
     log("TikTok");
