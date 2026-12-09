@@ -53,12 +53,14 @@ try {
   // Gotowy film do publikacji: out/DZIEŃ/skrot.mp4 (zmniejszony, żeby wysyłka szła szybko)
   const final = `out/${day}/skrot.mp4`;
   if (!fs.existsSync(final)) {
+    // Styl 3 (mapa) na serwerze GitHuba renderuje się za wolno — na razie tylko gdy STYL=3
     let src = `out/${day}/film-3.mp4`;
     try {
+      if (process.env.STYL !== "3") throw Object.assign(new Error("styl 2"), { cichy: true });
       if (!fs.existsSync(src)) run("render.mjs", day, "--styl=3");
     } catch (e) {
-      log("Styl 3 (mapa) się nie udał, robię film w stylu 2:", e.message);
-      await notify(`Na Globie: film w stylu mapy nie wyszedł (${day})`, `Automat zrobi dziś film w starym stylu.\n\n${e.message}`);
+      if (!e.cichy) log("Styl 3 (mapa) się nie udał, robię film w stylu 2:", e.message);
+      if (!e.cichy) await notify(`Na Globie: film w stylu mapy nie wyszedł (${day})`, `Automat zrobi dziś film w starym stylu.\n\n${e.message}`);
       src = `out/${day}/film-2.mp4`;
       if (!fs.existsSync(src)) run("render.mjs", day, "--styl=2");
     }
