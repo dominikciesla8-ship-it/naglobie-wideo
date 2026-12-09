@@ -17,12 +17,19 @@ const parse = (t) => { const toks = []; let say = "", last = 0;
     if (k.spoken !== null) { const w = { w: k.show, a: s0, b: say.length }; const p = words.at(-1); if (p && s0 && !/\s/.test(say[s0 - 1])) { p.w += w.w; p.b = w.b; } else words.push(w); glue = true; }
     else { for (const m of k.show.matchAll(/\S+/g)) { if (glue && m.index === 0) { words.at(-1).w += m[0]; words.at(-1).b += m[0].length; } else words.push({ w: m[0], a: s0 + m.index, b: s0 + m.index + m[0].length }); } if (k.show) glue = false; } }
   return { say, words }; };
+// Pobieranie z limitem 60 s i 3 próbami — jedno zawieszone połączenie nie może zepsuć filmu
+async function get(url, opt = {}) {
+  for (let n = 1; ; n++) {
+    try { return await fetch(url, { ...opt, signal: AbortSignal.timeout(60_000) }); }
+    catch (e) { if (n >= 3) throw e; console.log(`Ponawiam (${n}/3): ${url.split("?")[0]}`); await new Promise((r) => setTimeout(r, 3000 * n)); }
+  }
+}
 let at = 0;
 for (const [i, s] of ep.scenes.entries()) {
   const { say, words } = parse(s.text), stem = `${dir}/glos-${i}`, stamp = JSON.stringify([say, !!key, voice, "eleven_v4"]);
   if (!fs.existsSync(stem + ".key") || fs.readFileSync(stem + ".key", "utf8") !== stamp) {
     if (key) { if (!voice) throw new Error("Brak ELEVENLABS_VOICE_ID");
-      const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ text: say, model_id: "eleven_v4" }) });
+      const r = await get(`https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": key, "Content-Type": "application/json" }, body: JSON.stringify({ text: say, model_id: "eleven_v4" }) });
       if (!r.ok) throw new Error(`ElevenLabs ${r.status}: ${(await r.text()).slice(0, 200)}`);
       const j = await r.json(); fs.writeFileSync(stem + ".raw.mp3", Buffer.from(j.audio_base64, "base64")); fs.writeFileSync(stem + ".json", JSON.stringify(j.alignment));
       ff("-i", stem + ".raw.mp3", "-ar", "44100", "-ac", "1", stem + ".wav");
@@ -48,7 +55,7 @@ for (const [i, s] of ep.scenes.entries()) {
     const cut = []; for (let j = n; j > 0; j = prev[j]) cut.unshift(sent.slice(prev[j], j)); groups.push(...cut);
   }
   s.groups = groups;
-  if (s.slug) { const f = `${dir}/foto-${i}.jpg`; if (!fs.existsSync(f)) { const r = await fetch(`https://naglobie.pl/zdjecie/${s.slug}/4x3.jpg`); if (!r.ok) throw new Error(`Zdjęcie ${s.slug}: ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
+  if (s.slug) { const f = `${dir}/foto-${i}.jpg`; if (!fs.existsSync(f)) { const r = await get(`https://naglobie.pl/zdjecie/${s.slug}/4x3.jpg`); if (!r.ok) throw new Error(`Zdjęcie ${s.slug}: ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
     s.img = "data:image/jpeg;base64," + fs.readFileSync(f).toString("base64"); }
   if (s.geo?.cc) { const fl = `node_modules/flag-icons/flags/4x3/${s.geo.cc.toLowerCase()}.svg`; if (fs.existsSync(fl)) s.flag = "data:image/svg+xml;base64," + fs.readFileSync(fl).toString("base64"); }
   at = s.end;
