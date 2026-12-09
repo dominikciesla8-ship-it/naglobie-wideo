@@ -1,4 +1,4 @@
-// node facebook.mjs RRRR-MM-DD -> wrzuca out/DATA/film-2.mp4 jako rolkę (Reels) na fanpage Na Globie.
+// node facebook.mjs RRRR-MM-DD -> wrzuca out/DATA/skrot.mp4 jako rolkę (Reels) na fanpage Na Globie.
 // Używa tego samego bezterminowego tokena strony co Instagram (IG_TOKEN, uprawnienie pages_manage_posts).
 // Opis: ten sam co na Instagramie, ale zamiast „link w bio” pełny adres strony.
 import fs from "node:fs";
@@ -23,7 +23,7 @@ const api = async (path, { method = "GET", params = {} } = {}) => {
 const page = await api("me", { params: { fields: "id,name" } });
 console.log(`Strona: ${page.name}`);
 
-const video = fs.readFileSync(`out/${day}/film-2.mp4`);
+const video = fs.readFileSync(`out/${day}/skrot.mp4`);
 const description = fs
   .readFileSync(`odcinki/${day}.opis.txt`, "utf8")
   .replace(/Więcej na naglobie\.pl 👉 link w bio/, "Wszystkie tematy dnia czytaj na 👉 https://naglobie.pl");

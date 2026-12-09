@@ -50,6 +50,7 @@ for (const [i, s] of ep.scenes.entries()) {
   s.groups = groups;
   if (s.slug) { const f = `${dir}/foto-${i}.jpg`; if (!fs.existsSync(f)) { const r = await fetch(`https://naglobie.pl/zdjecie/${s.slug}/4x3.jpg`); if (!r.ok) throw new Error(`Zdjęcie ${s.slug}: ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
     s.img = "data:image/jpeg;base64," + fs.readFileSync(f).toString("base64"); }
+  if (s.geo?.cc) { const fl = `node_modules/flag-icons/flags/4x3/${s.geo.cc.toLowerCase()}.svg`; if (fs.existsSync(fl)) s.flag = "data:image/svg+xml;base64," + fs.readFileSync(fl).toString("base64"); }
   at = s.end;
 }
 const total = at; console.log(`Długość: ${total.toFixed(1)} s`);
@@ -59,13 +60,13 @@ const total = at; console.log(`Długość: ${total.toFixed(1)} s`);
   ff(...ins, "-filter_complex", `${v};${ep.scenes.map((_, i) => `[v${i}]`).join("")}amix=${n}:normalize=0,apad=whole_dur=${total},loudnorm=I=-15:TP=-1.5,aresample=44100[o]`, "-map", "[o]", "-t", `${total}`, "-ar", "44100", `${dir}/audio.wav`); }
 const b64 = (f) => fs.readFileSync(f).toString("base64");
 const font = (w, n) => `@font-face{font-family:Fira;font-weight:${w};src:url(data:font/woff2;base64,${b64(`assets/FiraSans-${n}.woff2`)})}`;
-const html = fs.readFileSync(`scena${suf}.html`, "utf8").replace("/*FONTS*/", font(500, "Medium") + font(700, "Bold") + font(900, "Black")).replace("LOGODARK", () => "data:image/png;base64," + b64("assets/logo.png")).replace("LOGO", () => "data:image/png;base64," + b64("assets/logo-light.png")).replace("/*DATA*/", () => `const EP=${JSON.stringify(ep).replace(/</g, "\\u003c")},TOTAL=${total};`);
-const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, protocolTimeout: 180000, args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding"] });
+const html = fs.readFileSync(`scena${suf}.html`, "utf8").replace("/*FONTS*/", font(500, "Medium") + font(700, "Bold") + font(900, "Black")).replace("LOGODARK", () => "data:image/png;base64," + b64("assets/logo.png")).replace("LOGO", () => "data:image/png;base64," + b64("assets/logo-light.png")).replace("/*MAPLIBRE*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.js", "utf8")).replace("/*MAPCSS*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.css", "utf8")).replace("/*KRAJE*/", () => fs.readFileSync("assets/geo/kraje.geojson", "utf8")).replace("/*DATA*/", () => `const EP=${JSON.stringify(ep).replace(/</g, "\\u003c")},TOTAL=${total};`);
+const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, protocolTimeout: 180000, args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const pg = await br.newPage(); await pg.setViewport({ width: 1080, height: 1920 });
 pg.on("pageerror", (e) => console.error("STRONA:", e.message));
-await pg.setContent(html); await pg.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()))));
+await pg.setContent(html); await pg.evaluate(() => window.READY); await pg.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()))));
 const shot = async (t) => { await pg.evaluate((x) => draw(x), t); return Buffer.from(await pg.screenshot({ type: "jpeg", quality: 92, optimizeForSpeed: true })); };
-if (stills) { let n = 0; for (const s of ep.scenes) for (const k of [0.1, 0.4, 0.8]) fs.writeFileSync(`${dir}/klatka${suf}-${n++}.jpg`, await shot(s.start + s.len * k)); }
+if (stills) { let n = 0; for (const s of ep.scenes) for (const k of (process.argv.includes("--gesto") ? [0.02, 0.1, 0.25, 0.4, 0.6, 0.8, 0.97] : [0.1, 0.4, 0.8])) fs.writeFileSync(`${dir}/klatka${suf}-${n++}.jpg`, await shot(s.start + s.len * k)); }
 else { const N = Math.round(total * FPS), p = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", `${FPS}`, "-c:v", "mjpeg", "-i", "-", "-i", `${dir}/audio.wav`, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-vf", "scale=out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", `${dir}/film${suf}.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
   const done = new Promise((ok, no) => p.on("close", (c) => c ? no(new Error("ffmpeg " + c)) : ok()));
   for (let f = 0; f < N; f++) { if (!p.stdin.write(await shot(f / FPS))) await new Promise((r) => p.stdin.once("drain", r)); if (f % 300 === 0) console.log(f, "/", N); }

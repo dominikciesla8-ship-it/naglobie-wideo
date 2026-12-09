@@ -1,4 +1,4 @@
-// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 2) → o 20:00 Instagram.
+// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 3: globus i mapa satelitarna; awaryjnie styl 2) → o 20:00 Instagram, Facebook, TikTok.
 // Uruchamiane ok. 19:00. --teraz: publikuje od razu po zrobieniu filmu. --bez-publikacji: tylko scenariusz i film.
 // Wyłącznik: plik WSTRZYMAJ w folderze projektu — automat nic nie robi, dopóki go nie usuniesz.
 import fs from "node:fs";
@@ -50,7 +50,20 @@ try {
   log(`Odcinek ${day}: scenariusz`);
   if (!fs.existsSync(`odcinki/${day}.json`)) run("generuj.mjs", day);
   log("Film");
-  if (!fs.existsSync(`out/${day}/film-2.mp4`)) run("render.mjs", day, "--styl=2");
+  // Gotowy film do publikacji: out/DZIEŃ/skrot.mp4 (zmniejszony, żeby wysyłka szła szybko)
+  const final = `out/${day}/skrot.mp4`;
+  if (!fs.existsSync(final)) {
+    let src = `out/${day}/film-3.mp4`;
+    try {
+      if (!fs.existsSync(src)) run("render.mjs", day, "--styl=3");
+    } catch (e) {
+      log("Styl 3 (mapa) się nie udał, robię film w stylu 2:", e.message);
+      await notify(`Na Globie: film w stylu mapy nie wyszedł (${day})`, `Automat zrobi dziś film w starym stylu.\n\n${e.message}`);
+      src = `out/${day}/film-2.mp4`;
+      if (!fs.existsSync(src)) run("render.mjs", day, "--styl=2");
+    }
+    execFileSync("ffmpeg", ["-y", "-v", "error", "-i", src, "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-c:a", "copy", "-movflags", "+faststart", final], { stdio: "inherit" });
+  }
   if (dry) process.exit(0);
   // Instagram nie ma planowania przez API — czekamy do 20:00 czasu polskiego
   const hm = () => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now());

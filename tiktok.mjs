@@ -1,5 +1,5 @@
 // node tiktok.mjs RRRR-MM-DD [--szkic | --prywatnie | --publicznie] [--sprawdz]
-// Wrzuca out/DATA/film-2.mp4 na TikToka Na Globie (Content Posting API, wysyłka z pliku).
+// Wrzuca out/DATA/skrot.mp4 na TikToka Na Globie (Content Posting API, wysyłka z pliku).
 //   --szkic (domyślnie): film ląduje w skrzynce TikToka jako szkic — w aplikacji jedno stuknięcie „Opublikuj”.
 //                        TikTok nie przyjmuje opisu przy szkicu, więc opis trzeba wkleić (jest w odcinki/DATA.tiktok.txt).
 //   --prywatnie:  publikacja bezpośrednio z opisem, widoczna tylko dla właściciela (tak działa aplikacja przed audytem).
@@ -7,6 +7,7 @@
 // Token: refresh token zapisany przez naglobie.pl/api/tiktok/login w tabeli tiktok_auth; każde odświeżenie zapisuje nowy.
 import fs from "node:fs";
 import postgres from "postgres";
+import { put, list, del } from "@vercel/blob";
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 
 const API = "https://open.tiktokapis.com/v2";
@@ -66,7 +67,7 @@ console.log(`Konto TikTok: ${me.data?.user?.display_name ?? JSON.stringify(me.er
 if (has("--sprawdz")) process.exit(0);
 
 if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node tiktok.mjs RRRR-MM-DD");
-const file = `out/${day}/film-2.mp4`;
+const file = `out/${day}/skrot.mp4`;
 const done = `out/${day}/tiktok.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na TikToka (${done}).`);
 const video = fs.readFileSync(file);
@@ -78,6 +79,27 @@ const caption = fs
   .replace(/Więcej na naglobie\.pl 👉 link w bio/, "Więcej na naglobie.pl")
   .slice(0, 2200);
 fs.writeFileSync(`odcinki/${day}.tiktok.txt`, caption);
+
+// Kopia filmu dla panelu redakcji (naglobie.pl/redakcja/tiktok) — stamtąd publikuje się film ręcznie, z wyborem ustawień.
+// Kopie starsze niż 10 dni są kasowane.
+try {
+  const blob = await put(`tiktok/skrot-${day}.mp4`, video, { access: "public", addRandomSuffix: true, contentType: "video/mp4" });
+  const db = postgres(DATABASE_URL, { max: 1, prepare: false, onnotice: () => {} });
+  try {
+    await db`CREATE TABLE IF NOT EXISTS tiktok_posts (day text PRIMARY KEY, caption text NOT NULL, mode text NOT NULL,
+      status text NOT NULL, publish_id text, created_at timestamptz NOT NULL DEFAULT now())`;
+    await db`ALTER TABLE tiktok_posts ADD COLUMN IF NOT EXISTS video_url text`;
+    await db`INSERT INTO tiktok_posts (day, caption, mode, status, video_url) VALUES (${day}, ${caption}, 'PANEL', 'READY', ${blob.url})
+      ON CONFLICT (day) DO UPDATE SET video_url = EXCLUDED.video_url`;
+  } finally {
+    await db.end();
+  }
+  const old = (await list({ prefix: "tiktok/" })).blobs.filter((b) => Date.now() - new Date(b.uploadedAt).getTime() > 10 * 864e5);
+  if (old.length) await del(old.map((b) => b.url));
+  console.log("Kopia filmu dla panelu zapisana.");
+} catch (e) {
+  console.log(`Nie zapisano kopii filmu dla panelu: ${e.message}`);
+}
 
 // 2–4. wysyłka i czekanie na wynik. Zdarza się, że TikTok utknie w PROCESSING_UPLOAD na zawsze
 // (6.12 wisiało ponad 15 minut, a ponowna wysyłka przeszła w 40 s) — wtedy po 3 minutach wysyłamy od nowa, do 3 razy.

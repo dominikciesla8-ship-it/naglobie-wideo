@@ -1,4 +1,4 @@
-// node publikuj.mjs RRRR-MM-DD [--sprawdz] -> wrzuca out/DATA/film-2.mp4 z opisem odcinki/DATA.opis.txt jako Reels na Instagram Na Globie.
+// node publikuj.mjs RRRR-MM-DD [--sprawdz] -> wrzuca out/DATA/skrot.mp4 z opisem odcinki/DATA.opis.txt jako Reels na Instagram Na Globie.
 // Instagram Graph API (konto firmowe połączone z fanpage'em): film trafia na chwilę do Vercel Blob (projekt naglobie),
 // Instagram pobiera go z tego linku, a po publikacji plik jest kasowany. (Wysyłka „resumable” prosto z pliku
 // odrzuca nasze konto błędem ProcessingFailedError.) --sprawdz: tylko sprawdza token i konto, nic nie publikuje.
@@ -28,7 +28,7 @@ console.log(`Limit publikacji: ${used?.quota_usage ?? "?"}/${used?.config?.quota
 if (check) process.exit(0);
 
 if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node publikuj.mjs RRRR-MM-DD");
-const file = `out/${day}/film-2.mp4`;
+const file = `out/${day}/skrot.mp4`;
 const caption = fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8");
 const done = `out/${day}/instagram.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na Instagram (${done}).`);

@@ -46,7 +46,7 @@ jobs:
         with:
           name: skrot-dnia
           path: |
-            out/*/film-2.mp4
+            out/*/skrot.mp4
             out/*/instagram.json
             odcinki/*.opis.txt
             odcinki/*.tiktok.txt

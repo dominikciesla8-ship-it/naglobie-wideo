@@ -63,6 +63,7 @@ Ekran (pola dla każdego tematu):
 - title: zwykły tytuł, do 55 znaków.
 - fact: jedna najważniejsza liczba lub krótki konkret, do 14 znaków (np. „120 → 130 tys. zł”, „5. miejsce”, „1500 m”). factLabel: co ta liczba znaczy, do 55 znaków.
 - factAt: jedno słowo DOKŁADNIE tak, jak stoi na ekranie w tekście lektora (dla <napis|wymowa> — napis; bez kropki, przecinka, wykrzyknika i pytajnika na końcu), w chwili którego pokazać fakt. Np. „130”, „piąte”.
+- geo: miejsce wydarzenia na mapie (film pokazuje przelot nad zdjęciami satelitarnymi do tego miejsca): place — krótka nazwa miejsca po polsku, jak na pinezce (miasto, region albo obiekt, np. „Warszawa”, „Pekin”, „Morze Bałtyckie”), cc — dwuliterowy kod ISO kraju (PL, US, UA…; dla morza lub regionu bez kraju kod najbliższego związanego kraju), lat i lon — współrzędne tego miejsca (stopnie dziesiętne), zoom — 4 dla całego kraju lub regionu świata, 6 dla regionu kraju, 9 dla miasta. Miejsce musi wynikać z artykułu; gdy temat nie ma jednego miejsca, daj stolicę kraju, którego dotyczy.
 - tragedy: true dla śmierci, katastrof, zamachów, wojny z ofiarami, przestępstw z ofiarami. Wtedy NIE pokazujemy zdjęcia, a facts zawiera dwie liczby z podpisami (np. ofiary i ranni). Dla pozostałych tematów facts jest pustą listą.
 
 Początek filmu (intro):
@@ -92,8 +93,14 @@ const story = {
     tragedy: { type: "boolean" },
     facts: { type: "array", items: { type: "object", properties: { value: { type: "string" }, label: { type: "string" } }, required: ["value", "label"], additionalProperties: false } },
     text: { type: "string" },
+    geo: {
+      type: "object",
+      properties: { place: { type: "string" }, cc: { type: "string" }, lat: { type: "number" }, lon: { type: "number" }, zoom: { type: "number" } },
+      required: ["place", "cc", "lat", "lon", "zoom"],
+      additionalProperties: false,
+    },
   },
-  required: ["slug", "tag", "short", "title", "fact", "factLabel", "factAt", "tragedy", "facts", "text"],
+  required: ["slug", "tag", "short", "title", "fact", "factLabel", "factAt", "tragedy", "facts", "text", "geo"],
   additionalProperties: false,
 };
 const SCHEMA = {
@@ -213,7 +220,7 @@ const scenes = [
   ...ep.stories.map((s) => {
     const a = bySlug.get(s.slug);
     const photo = !s.tragedy && a.image;
-    const base = { tag: s.tag, title: s.title, short: s.short, fact: s.fact, factLabel: s.factLabel, factAt: s.factAt, text: s.text };
+    const base = { tag: s.tag, title: s.title, short: s.short, fact: s.fact, factLabel: s.factLabel, factAt: s.factAt, text: s.text, geo: s.geo };
     if (s.tragedy) return { ...base, color: "black", facts: s.facts.map((f) => [f.value, f.label]) };
     return { ...base, color: COLORS[c++ % COLORS.length], ...(photo ? { slug: a.slug, credit: credit(a.image) } : {}) };
   }),
