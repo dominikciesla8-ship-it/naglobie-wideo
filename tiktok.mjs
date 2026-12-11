@@ -102,7 +102,8 @@ try {
 }
 
 // 2–4. wysyłka i czekanie na wynik. Zdarza się, że TikTok utknie w PROCESSING_UPLOAD na zawsze
-// (6.12 wisiało ponad 15 minut, a ponowna wysyłka przeszła w 40 s) — wtedy po 3 minutach wysyłamy od nowa, do 3 razy.
+// (6.12 wisiało ponad 15 minut, a ponowna wysyłka przeszła w 40 s). Film ~50 MB potrafi się przetwarzać 10–15 minut
+// (11.12: 15 min), więc czekamy do 20 minut, zanim wyślemy od nowa (najwyżej 2 próby).
 const source_info = { source: "FILE_UPLOAD", video_size: size, chunk_size: size, total_chunk_count: 1 };
 let init, st;
 for (let attempt = 1; ; attempt++) {
@@ -124,15 +125,15 @@ for (let attempt = 1; ; attempt++) {
   });
   if (!up.ok) throw new Error(`Wysyłka filmu na TikToka nie powiodła się: ${up.status} ${(await up.text()).slice(0, 300)}`);
   console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB, TikTok przetwarza film…`);
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 120; i++) {
     await new Promise((r) => setTimeout(r, 10_000));
     st = await call("post/publish/status/fetch/", { publish_id: init.publish_id });
-    console.log(`  ${(i + 1) * 10} s: ${st.status}${st.uploaded_bytes != null ? ` (${(st.uploaded_bytes / 1e6).toFixed(1)} MB)` : ""}`);
+    if (i % 6 === 5) console.log(`  ${(i + 1) * 10} s: ${st.status}${st.uploaded_bytes != null ? ` (${(st.uploaded_bytes / 1e6).toFixed(1)} MB)` : ""}`);
     if (st.status === "SEND_TO_USER_INBOX" || st.status === "PUBLISH_COMPLETE") break;
     if (st.status === "FAILED") throw new Error(`TikTok odrzucił film: ${st.fail_reason}`);
   }
   if (st.status === "SEND_TO_USER_INBOX" || st.status === "PUBLISH_COMPLETE") break;
-  if (attempt >= 3) throw new Error(`TikTok przetwarza film zbyt długo (status ${st.status}) — 3 próby bez skutku.`);
+  if (attempt >= 2) throw new Error(`TikTok przetwarza film zbyt długo (status ${st.status}) — 2 próby bez skutku.`);
   console.log("TikTok utknął na przetwarzaniu, wysyłam od nowa…");
 }
 fs.writeFileSync(done, JSON.stringify({ publish_id: init.publish_id, mode, status: st.status, ids: st.publicaly_available_post_id ?? null, at: Date.now() }, null, 1));
