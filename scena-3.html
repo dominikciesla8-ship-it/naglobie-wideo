@@ -66,7 +66,7 @@ function camera(t){
   if(s.kind==="outro"){const B=GLOBE({lon:prev.lon+25,lat:20,pt:640,zoom:1.85});const u=(t-s.start)/2.6;const cm=fly(prev,B,u);if(u>1)cm.lon=B.lon+(t-s.start-2.6)*6;return cm}
   const u=(t-s.start)/FLY;return u<1?fly(prev,camOf(s),u):drift(s,t)}
 function drift(s,t){const b=camOf(s),p=c((t-s.start-FLY)/Math.max(1,s.end-s.start-FLY));return {...b,zoom:b.zoom+.45*p,bearing:b.bearing+8*p}}
-const map=new maplibregl.Map({container:"map",interactive:false,attributionControl:false,fadeDuration:0,preserveDrawingBuffer:true,maxTileCacheSize:600,
+const map=new maplibregl.Map({container:"map",interactive:false,pixelRatio:window.MAPPR||1,attributionControl:false,fadeDuration:0,preserveDrawingBuffer:true,maxTileCacheSize:600,
   center:[introCam(0).lon,introCam(0).lat],zoom:introCam(0).zoom,
   style:{version:8,projection:{type:"globe"},sky:{"atmosphere-blend":["interpolate",["linear"],["zoom"],0,1,4,1,7,0]},
     sources:{s2:{type:"raster",tiles:["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],tileSize:256,maxzoom:14},kr:{type:"geojson",data:KRAJE}},

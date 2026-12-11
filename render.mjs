@@ -68,14 +68,38 @@ const total = at; console.log(`Długość: ${total.toFixed(1)} s`);
 const b64 = (f) => fs.readFileSync(f).toString("base64");
 const font = (w, n) => `@font-face{font-family:Fira;font-weight:${w};src:url(data:font/woff2;base64,${b64(`assets/FiraSans-${n}.woff2`)})}`;
 const html = fs.readFileSync(`scena${suf}.html`, "utf8").replace("/*FONTS*/", font(500, "Medium") + font(700, "Bold") + font(900, "Black")).replace("LOGODARK", () => "data:image/png;base64," + b64("assets/logo.png")).replace("LOGO", () => "data:image/png;base64," + b64("assets/logo-light.png")).replace("/*MAPLIBRE*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.js", "utf8")).replace("/*MAPCSS*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.css", "utf8")).replace("/*KRAJE*/", () => fs.readFileSync("assets/geo/kraje.geojson", "utf8")).replace("/*DATA*/", () => `const EP=${JSON.stringify(ep).replace(/</g, "\\u003c")},TOTAL=${total};`);
-const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, protocolTimeout: 180000, args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-const pg = await br.newPage(); await pg.setViewport({ width: 1080, height: 1920 });
-pg.on("pageerror", (e) => console.error("STRONA:", e.message));
-await pg.setContent(html); await pg.evaluate(() => window.READY); await pg.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()))));
-const shot = async (t) => { await pg.evaluate((x) => draw(x), t); return Buffer.from(await pg.screenshot({ type: "jpeg", quality: 92, optimizeForSpeed: true })); };
-if (stills) { let n = 0; for (const s of ep.scenes) for (const k of (process.argv.includes("--gesto") ? [0.02, 0.1, 0.25, 0.4, 0.6, 0.8, 0.97] : [0.1, 0.4, 0.8])) fs.writeFileSync(`${dir}/klatka${suf}-${n++}.jpg`, await shot(s.start + s.len * k)); }
-else { const N = Math.round(total * FPS), p = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", `${FPS}`, "-c:v", "mjpeg", "-i", "-", "-i", `${dir}/audio.wav`, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-vf", "scale=out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", `${dir}/film${suf}.mp4`], { stdio: ["pipe", "inherit", "inherit"] });
-  const done = new Promise((ok, no) => p.on("close", (c) => c ? no(new Error("ffmpeg " + c)) : ok()));
-  for (let f = 0; f < N; f++) { if (!p.stdin.write(await shot(f / FPS))) await new Promise((r) => p.stdin.once("drain", r)); if (f % 300 === 0) console.log(f, "/", N); }
-  p.stdin.end(); await done; console.log(path.resolve(dir, `film${suf}.mp4`)); }
-await br.close();
+// Mapa (styl 3) bez karty graficznej liczy procesor — dlatego: mapa w niższej rozdzielczości (MAPPR, napisy zostają ostre)
+// i kilka przeglądarek naraz, każda robi swój kawałek filmu (RENDER_WORKERS); na końcu kawałki łączymy bez ponownego kodowania.
+const MAPPR = +(process.env.MAPPR || (styl === "3" ? 0.5 : 1));
+const WORKERS = Math.max(1, +(process.env.RENDER_WORKERS || (styl === "3" ? Math.min(4, (await import("node:os")).availableParallelism()) : 1)));
+const page = async () => {
+  const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, protocolTimeout: 180000, args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const pg = await br.newPage(); await pg.setViewport({ width: 1080, height: 1920 });
+  pg.on("pageerror", (e) => console.error("STRONA:", e.message));
+  await pg.evaluateOnNewDocument((r) => { window.MAPPR = r; }, MAPPR);
+  await pg.setContent(html); await pg.evaluate(() => window.READY); await pg.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].filter((i) => i.src).map((i) => i.decode()))));
+  const shot = async (t) => { await pg.evaluate((x) => draw(x), t); return Buffer.from(await pg.screenshot({ type: "jpeg", quality: 92, optimizeForSpeed: true })); };
+  return { br, shot };
+};
+if (stills) { const { br, shot } = await page(); let n = 0; for (const s of ep.scenes) for (const k of (process.argv.includes("--gesto") ? [0.02, 0.1, 0.25, 0.4, 0.6, 0.8, 0.97] : [0.1, 0.4, 0.8])) fs.writeFileSync(`${dir}/klatka${suf}-${n++}.jpg`, await shot(s.start + s.len * k)); await br.close(); }
+else {
+  const N = Math.round(total * FPS), per = Math.ceil(N / WORKERS), t0 = Date.now();
+  console.log(`Klatek: ${N}, przeglądarek: ${WORKERS}, mapa ×${MAPPR}`);
+  let doneFrames = 0, nextLog = 300;
+  const part = async (k) => {
+    const from = k * per, to = Math.min(N, from + per), out = `${dir}/czesc${suf}-${k}.mp4`;
+    const p = spawn("ffmpeg", ["-y", "-v", "error", "-f", "image2pipe", "-framerate", `${FPS}`, "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-vf", "scale=out_range=tv,format=yuv420p", "-r", `${FPS}`, out], { stdio: ["pipe", "inherit", "inherit"] });
+    const done = new Promise((ok, no) => p.on("close", (c) => c ? no(new Error("ffmpeg " + c)) : ok()));
+    const { br, shot } = await page();
+    try {
+      for (let f = from; f < to; f++) { if (!p.stdin.write(await shot(f / FPS))) await new Promise((r) => p.stdin.once("drain", r));
+        if (++doneFrames >= nextLog) { nextLog += 300; console.log(doneFrames, "/", N, `(${Math.round((Date.now() - t0) / 1000)} s)`); } }
+    } finally { p.stdin.end(); await br.close(); }
+    await done; return out;
+  };
+  const parts = await Promise.all(Array.from({ length: Math.ceil(N / per) }, (_, k) => part(k)));
+  const list = `${dir}/czesci${suf}.txt`; fs.writeFileSync(list, parts.map((f) => `file '${path.resolve(f)}'`).join("\n"));
+  ff("-f", "concat", "-safe", "0", "-i", list, "-i", `${dir}/audio.wav`, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", `${dir}/film${suf}.mp4`);
+  for (const f of [...parts, list]) fs.rmSync(f, { force: true });
+  console.log(`Render: ${Math.round((Date.now() - t0) / 1000)} s`); console.log(path.resolve(dir, `film${suf}.mp4`)); }
+process.exit(0); // przeglądarki potrafią trzymać proces jeszcze kilka minut po zamknięciu
