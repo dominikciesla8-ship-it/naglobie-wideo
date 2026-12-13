@@ -1,31 +1,37 @@
-name: Film tematyczny (Wyjaśniamy)
-# uruchamia go cron strony naglobie.pl ok. 11:15 (harmonogram GitHuba potrafi spóźnić się o wiele godzin)
+name: Na Globie wyjaśnia (południe)
+# Uruchamia go cron strony naglobie.pl ok. 10:30 (harmonogram GitHuba potrafi spóźnić się o wiele godzin)
+# i przycisk w aplikacji na telefon. Film o najważniejszej sprawie z wczoraj, publikacja o 12:00.
 on:
   workflow_dispatch:
     inputs:
       temat:
-        description: "Nazwa odcinka (np. temat-kijow); puste = wszystkie z dzisiejszym terminem"
+        description: "Konkretny odcinek (np. temat-kijow); puste = dzisiejszy automatyczny albo przygotowany na dziś"
         required: false
         default: ""
       teraz:
-        description: "Publikuj od razu"
+        description: "Publikuj od razu po zrobieniu filmu"
         type: boolean
         default: false
 concurrency: temat
 jobs:
   publikacja:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: npm ci
-      - name: Publikacja
+      - name: Scenariusz, film i publikacja
         env:
+          CHROME_PATH: /usr/bin/google-chrome
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
@@ -39,6 +45,17 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
         run: |
-          if [ -z "${{ inputs.temat }}" ]; then
-            for f in odcinki/temat-*.json; do node temat.mjs "$(basename "$f" .json)"; done
-          else node temat.mjs "${{ inputs.temat }}" ${{ inputs.teraz && '--teraz' || '' }}; fi
+          if [ -n "${{ inputs.temat }}" ]; then node temat.mjs "${{ inputs.temat }}" ${{ inputs.teraz && '--teraz' || '' }}
+          else node poludnie.mjs ${{ inputs.teraz && '--teraz' || '' }}; fi
+      - name: Film i opis do pobrania
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wyjasniamy
+          path: |
+            out/temat-*/skrot.mp4
+            out/temat-*/instagram.json
+            odcinki/temat-*.json
+            odcinki/temat-*.opis.txt
+          retention-days: 14
+          if-no-files-found: ignore

@@ -1,6 +1,6 @@
 // node temat.mjs temat-NAZWA [--teraz] — publikuje gotowy film tematyczny („Wyjaśniamy”) na Instagram, Facebook, TikTok, YouTube i X.
 // Termin bierze z odcinki/NAZWA.json ("publish": "RRRR-MM-DD GG:MM", czas polski): innego dnia nic nie robi, przed godziną czeka.
-// Film: out/NAZWA/skrot.mp4, a gdy go nie ma (serwer GitHuba) — pobiera z adresu "video".
+// Film: out/NAZWA/skrot.mp4; gdy go nie ma — pobiera z adresu "video" albo renderuje (render.mjs --styl=temat).
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
@@ -24,12 +24,18 @@ async function notify(subject, text) {
 if (!now && today !== pday) { log(`Termin ${ep.publish}, dziś ${today} — nic nie robię.`); process.exit(0); }
 if (fs.existsSync("WSTRZYMAJ")) { log("Automat wstrzymany (plik WSTRZYMAJ)."); process.exit(0); }
 const file = `out/${name}/skrot.mp4`;
-if (!fs.existsSync(file)) {
+if (!fs.existsSync(file) && ep.video) {
   log("Pobieram film");
   const r = await fetch(ep.video);
   if (!r.ok) throw new Error(`Film ${r.status}`);
   fs.mkdirSync(`out/${name}`, { recursive: true });
   fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+}
+if (!fs.existsSync(file)) {
+  // film z automatu (wyjasnij.mjs) — renderujemy tutaj; najdłużej 100 minut
+  log("Render filmu");
+  execFileSync(process.execPath, ["render.mjs", name, "--styl=temat"], { stdio: "inherit", timeout: 100 * 60_000, killSignal: "SIGKILL" });
+  execFileSync("ffmpeg", ["-y", "-v", "error", "-i", `out/${name}/film-temat.mp4`, "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-c:a", "copy", "-movflags", "+faststart", file], { stdio: "inherit" });
 }
 if (fs.existsSync(`out/${name}/instagram.json`)) { log("Ten film już jest na Instagramie — nic nie robię."); process.exit(0); }
 // spóźniony start (ponad 90 min po terminie) nie publikuje — wysyła tylko maila
