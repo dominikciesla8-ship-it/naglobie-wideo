@@ -1,4 +1,4 @@
-// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 3: globus i mapa satelitarna; awaryjnie styl 2) → o 20:00 Instagram, Facebook, TikTok.
+// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 3: globus i mapa satelitarna; awaryjnie styl 2) → o 20:00 Instagram, Facebook, TikTok, YouTube.
 // Uruchamiane ok. 19:00. --teraz: publikuje od razu po zrobieniu filmu. --bez-publikacji: tylko scenariusz i film.
 // Wyłącznik: plik WSTRZYMAJ w folderze projektu — automat nic nie robi, dopóki go nie usuniesz.
 import fs from "node:fs";
@@ -91,6 +91,16 @@ try {
     } catch (e) {
       log("TikTok BŁĄD:", e.message);
       await notify(`Na Globie: TikTok NIE dostał filmu (${day})`, `Instagram poszedł, ale wysyłka na TikToka się nie udała:\n\n${e.message}`);
+    }
+  }
+  // YouTube Shorts — jego błąd nie psuje reszty, tylko trafia do raportu
+  if (process.env.YOUTUBE_CLIENT_ID) {
+    log("YouTube");
+    try {
+      run("youtube.mjs", day);
+    } catch (e) {
+      log("YouTube BŁĄD:", e.message);
+      await notify(`Na Globie: YouTube NIE dostał filmu (${day})`, `Instagram poszedł, ale wysyłka na YouTube się nie udała:\n\n${e.message}`);
     }
   }
   log("Gotowe");
