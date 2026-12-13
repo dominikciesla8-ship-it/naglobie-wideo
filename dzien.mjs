@@ -1,4 +1,4 @@
-// node dzien.mjs [--teraz] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 3: globus i mapa satelitarna; awaryjnie styl 2) → o 20:00 Instagram, Facebook, TikTok, YouTube, X.
+// node dzien.mjs [--teraz | --o-20] [--bez-publikacji] — cały dzień automatu: scenariusz → film (styl 3: globus i mapa satelitarna; awaryjnie styl 2) → o 20:00 Instagram, Facebook, TikTok, YouTube, X.
 // Uruchamiane ok. 19:00. --teraz: publikuje od razu po zrobieniu filmu. --bez-publikacji: tylko scenariusz i film.
 // Wyłącznik: plik WSTRZYMAJ w folderze projektu — automat nic nie robi, dopóki go nie usuniesz.
 import fs from "node:fs";
@@ -57,7 +57,17 @@ try {
     let src = `out/${day}/film-3.mp4`;
     try {
       if (process.env.STYL !== "3") throw Object.assign(new Error("styl 2"), { cichy: true });
-      if (!fs.existsSync(src)) run("render.mjs", day, "--styl=3");
+      // termin: film z mapą musi być gotowy do 19:35, inaczej robimy szybki styl 2 (ok. 10 min) i zdążamy na 20:00
+      const pl = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now()).split(":").map(Number);
+      const left = Math.max(20, 19 * 60 + 35 - (pl[0] * 60 + pl[1])) * 60_000;
+      if (!fs.existsSync(src)) {
+        try { execFileSync(process.execPath, ["render.mjs", day, "--styl=3"], { stdio: "inherit", timeout: left, killSignal: "SIGKILL" }); }
+        catch (e) {
+          // zabity render zostawia przeglądarki i ffmpeg, które zjadałyby procesor stylowi 2
+          for (const p of ["chrome", "ffmpeg"]) try { execFileSync("pkill", ["-9", "-f", p]); } catch {}
+          throw new Error(e.signal === "SIGKILL" ? `render mapy nie zdążył w ${Math.round(left / 60000)} min` : e.message);
+        }
+      }
     } catch (e) {
       if (!e.cichy) log("Styl 3 (mapa) się nie udał, robię film w stylu 2:", e.message);
       if (!e.cichy) await notify(`Na Globie: film w stylu mapy nie wyszedł (${day})`, `Automat zrobi dziś film w starym stylu.\n\n${e.message}`);
@@ -70,6 +80,8 @@ try {
   // Instagram nie ma planowania przez API — czekamy do 20:00 czasu polskiego
   const hm = () => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now());
   if (!now) while (hm() < "20:00") await new Promise((r) => setTimeout(r, 20_000));
+  // po 22:00 (godziny ciszy) nie publikujemy — lepiej dzień bez filmu niż film w nocy
+  if (hm() >= "22:00") throw new Error(`Film gotowy dopiero o ${hm()} — po 22:00 nie publikuję.`);
   if (fs.existsSync("WSTRZYMAJ")) throw new Error("Wstrzymano przed publikacją (plik WSTRZYMAJ).");
   log("Instagram");
   run("publikuj.mjs", day);

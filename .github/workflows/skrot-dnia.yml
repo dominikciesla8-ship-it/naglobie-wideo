@@ -8,7 +8,7 @@ on:
       tryb:
         description: "Tryb"
         type: choice
-        options: [bez-publikacji, teraz]
+        options: [o-20, bez-publikacji, teraz]
         default: bez-publikacji
 concurrency: skrot-dnia
 jobs:

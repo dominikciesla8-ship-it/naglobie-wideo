@@ -1,13 +1,12 @@
 name: Film tematyczny (Wyjaśniamy)
+# uruchamia go cron strony naglobie.pl ok. 11:15 (harmonogram GitHuba potrafi spóźnić się o wiele godzin)
 on:
-  schedule:
-    - cron: "15 10 * * *" # 11:15 czasu polskiego zimą — skrypt sam czeka do godziny z odcinka i nic nie robi w inne dni
-    - cron: "50 10 * * *" # zapasowo, gdyby GitHub zgubił pierwszy start (drugi raz nic nie wrzuci)
   workflow_dispatch:
     inputs:
       temat:
-        description: "Nazwa odcinka (np. temat-kijow)"
-        required: true
+        description: "Nazwa odcinka (np. temat-kijow); puste = wszystkie z dzisiejszym terminem"
+        required: false
+        default: ""
       teraz:
         description: "Publikuj od razu"
         type: boolean
@@ -40,6 +39,6 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ]; then
+          if [ -z "${{ inputs.temat }}" ]; then
             for f in odcinki/temat-*.json; do node temat.mjs "$(basename "$f" .json)"; done
           else node temat.mjs "${{ inputs.temat }}" ${{ inputs.teraz && '--teraz' || '' }}; fi

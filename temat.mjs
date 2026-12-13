@@ -32,6 +32,9 @@ if (!fs.existsSync(file)) {
   fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
 }
 if (fs.existsSync(`out/${name}/instagram.json`)) { log("Ten film już jest na Instagramie — nic nie robię."); process.exit(0); }
+// spóźniony start (ponad 90 min po terminie) nie publikuje — wysyła tylko maila
+{ const [h, m] = ptime.split(":").map(Number), [ch, cm] = hm().split(":").map(Number);
+  if (!now && ch * 60 + cm > h * 60 + m + 90) { await notify(`Na Globie: film „${ep.title}” NIE poszedł`, `Automat wystartował dopiero o ${hm()}, a termin był ${ptime}. Nie publikuję z opóźnieniem.`); log("Za późno — nie publikuję."); process.exit(0); } }
 if (!now) while (hm() < ptime) await new Promise((r) => setTimeout(r, 15_000));
 // drugi przebieg z harmonogramu (zapasowy) nie może wrzucić filmu drugi raz — sprawdzamy ostatnie posty na Instagramie
 {
