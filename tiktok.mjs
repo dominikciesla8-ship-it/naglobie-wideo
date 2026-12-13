@@ -66,7 +66,7 @@ const me = await fetch(`${API}/user/info/?fields=display_name,avatar_url`, { hea
 console.log(`Konto TikTok: ${me.data?.user?.display_name ?? JSON.stringify(me.error)}`);
 if (has("--sprawdz")) process.exit(0);
 
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node tiktok.mjs RRRR-MM-DD");
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node tiktok.mjs RRRR-MM-DD");
 const file = `out/${day}/skrot.mp4`;
 const done = `out/${day}/tiktok.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na TikToka (${done}).`);

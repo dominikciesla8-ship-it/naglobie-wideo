@@ -27,7 +27,7 @@ const used = limit.data?.[0];
 console.log(`Limit publikacji: ${used?.quota_usage ?? "?"}/${used?.config?.quota_total ?? "?"} w ciągu doby`);
 if (check) process.exit(0);
 
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node publikuj.mjs RRRR-MM-DD");
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node publikuj.mjs RRRR-MM-DD");
 const file = `out/${day}/skrot.mp4`;
 const caption = fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8");
 const done = `out/${day}/instagram.json`;

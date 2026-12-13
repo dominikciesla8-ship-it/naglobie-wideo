@@ -1,0 +1,171 @@
+<!doctype html><meta charset="utf-8"><style>/*FONTS*//*MAPCSS*/
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:Fira;background:#02040a;color:#fff}
+#stars,#map{position:absolute;inset:0}
+#map .maplibregl-ctrl-attrib,#map .maplibregl-ctrl-logo{display:none}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000c 0,#0008 22%,#0000 38%,#0000 66%,#000b 100%)}
+#logo{position:absolute;left:64px;top:120px;height:96px}
+#chip{position:absolute;right:64px;top:146px;font-weight:700;font-size:34px;padding:10px 24px;border-radius:999px;background:#ffffff1f;border:2px solid #ffffff40}
+#chip b{color:#ffcf3f;font-weight:900}
+#step{position:absolute;left:64px;right:64px;top:246px;display:flex;gap:12px}
+#step i{flex:1;height:8px;border-radius:4px;background:#ffffff33;overflow:hidden;position:relative}#step i b{position:absolute;inset:0;background:#fff;transform-origin:left}
+#cap{position:absolute;left:64px;right:64px;top:300px;font-weight:900;font-size:84px;line-height:1.08;letter-spacing:-1.5px;text-align:center;text-wrap:balance;text-shadow:0 6px 30px #000c}
+#cap i{font-style:normal;display:inline-block}#cap i.now{color:#ffcf3f}#cap i.no{display:none}
+#title{position:absolute;left:64px;right:64px;top:300px;text-align:center}
+#title .k{display:inline-block;font-weight:900;font-size:40px;letter-spacing:3px;background:#ff3b3b;padding:8px 22px;border-radius:10px}
+#title .h{font-weight:900;font-size:138px;line-height:.95;letter-spacing:-5px;margin-top:26px;text-transform:uppercase;text-shadow:0 8px 40px #000}
+#title .d{font-weight:700;font-size:48px;margin-top:22px;color:#ffcf3f}
+.pin{position:absolute;left:0;top:0;width:0;height:0}
+.pin .dot{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:#fff;border:6px solid #1d2b4f}
+.pin.red .dot{background:#ff3b3b;border-color:#fff}
+.pin .ring{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;border:5px solid #ff3b3b}
+.pin .lab{position:absolute;left:32px;top:-34px;display:flex;align-items:center;gap:14px;white-space:nowrap;font-weight:900;font-size:42px;padding:8px 24px 8px 14px;border-radius:16px;background:#0b0d13e6;border:2px solid #ffffff30;box-shadow:0 10px 40px #0009}
+.pin .lab img{height:40px;border-radius:5px}
+#fact{position:absolute;left:300px;right:40px;top:1240px;text-align:center}
+#fact .v{display:inline-block;white-space:nowrap;font-weight:900;font-size:220px;line-height:1;letter-spacing:-6px;color:#ffcf3f;text-shadow:0 10px 50px #000}
+#fact .l{margin:12px auto 0;max-width:700px;font-weight:700;font-size:46px;line-height:1.15;text-shadow:0 4px 24px #000;text-wrap:balance}
+#note{position:absolute;left:0;right:0;top:1180px;text-align:center;font-weight:700;font-size:32px;color:#ffffffc0;text-shadow:0 2px 12px #000}
+#outro{position:absolute;left:64px;right:64px;top:330px;text-align:center}#outro .h{font-weight:900;font-size:110px;line-height:1;letter-spacing:-4px}#outro .u{font-weight:900;font-size:150px;color:#ffcf3f;letter-spacing:-6px;margin-top:10px}#outro .f{font-weight:700;font-size:54px;margin-top:40px}
+#m{position:absolute;left:0;top:0;width:200px;height:300px;transform-origin:100px 296px;filter:drop-shadow(0 14px 22px #000a)}
+#mshadow{position:absolute;left:0;top:0;width:140px;height:30px;margin:-15px 0 0 -70px;border-radius:50%;background:radial-gradient(#000a,#0000 70%)}
+#attr{position:absolute;left:0;right:0;bottom:46px;text-align:center;font-weight:500;font-size:19px;color:#ffffffa0}
+</style>
+<canvas id="stars" width="1080" height="1920"></canvas><div id="map"></div><div id="shade"></div><div id="pins"></div>
+<div id="note"></div><div id="fact"><div class="v"></div><div class="l"></div></div>
+<div id="title"><div class="k">WYJAŚNIAMY</div><div class="h"></div><div class="d"></div></div>
+<div id="outro"><div class="h">Więcej na</div><div class="u">naglobie.pl</div><div class="f">Obserwuj Na Globie</div></div>
+<div id="mshadow"></div>
+<svg id="m" viewBox="0 0 200 300">
+ <defs><clipPath id="hc"><circle cx="100" cy="88" r="68"/></clipPath>
+  <radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8a5c"/><stop offset=".6" stop-color="#ff5a36"/><stop offset="1" stop-color="#d63c1c"/></radialGradient></defs>
+ <g id="mb">
+  <g id="legL"><path d="M86 205 L84 270" stroke="#1d2b4f" stroke-width="18" stroke-linecap="round"/><ellipse cx="80" cy="278" rx="18" ry="10" fill="#fff"/><path d="M64 281 h32" stroke="#ff5a36" stroke-width="4"/></g>
+  <g id="legR"><path d="M114 205 L116 270" stroke="#1d2b4f" stroke-width="18" stroke-linecap="round"/><ellipse cx="120" cy="278" rx="18" ry="10" fill="#fff"/><path d="M104 281 h32" stroke="#ff5a36" stroke-width="4"/></g>
+  <g id="armL"><path d="M68 165 Q50 190 52 212" stroke="#24365f" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="52" cy="214" r="10" fill="#ffd2b0"/></g>
+  <rect x="62" y="148" width="76" height="72" rx="28" fill="#24365f"/>
+  <path d="M80 150 Q100 166 120 150" stroke="#ffffff55" stroke-width="4" fill="none"/>
+  <circle cx="100" cy="190" r="13" fill="#ff5a36"/><ellipse cx="100" cy="190" rx="6" ry="13" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M87 190 h26" stroke="#fff" stroke-width="2" opacity=".7"/>
+  <g id="armR"><path d="M132 165 Q152 185 150 205" stroke="#24365f" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="150" cy="207" r="10" fill="#ffd2b0"/>
+   <g transform="translate(150 196) rotate(-20)"><rect x="-4" y="-2" width="8" height="30" rx="3" fill="#222"/><circle cx="0" cy="-10" r="12" fill="#444"/><circle cx="0" cy="-10" r="12" fill="url(#mesh)" opacity=".0"/><rect x="-9" y="4" width="18" height="12" rx="2" fill="#ff5a36"/></g></g>
+  <g id="head">
+   <circle cx="100" cy="88" r="68" fill="url(#hg)"/>
+   <g clip-path="url(#hc)" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" fill="none">
+    <ellipse cx="100" cy="88" rx="30" ry="68"/><ellipse cx="100" cy="88" rx="56" ry="68"/><path d="M30 64 H170 M30 112 H170"/></g>
+   <ellipse cx="74" cy="50" rx="16" ry="9" fill="#fff" opacity=".3" transform="rotate(-30 74 50)"/>
+   <g id="eyes"><ellipse cx="78" cy="82" rx="14" ry="17" fill="#fff"/><ellipse cx="122" cy="82" rx="14" ry="17" fill="#fff"/>
+    <circle id="pl" cx="80" cy="85" r="7.5" fill="#111"/><circle id="pr" cx="124" cy="85" r="7.5" fill="#111"/>
+    <circle cx="83" cy="81" r="2.5" fill="#fff"/><circle cx="127" cy="81" r="2.5" fill="#fff"/></g>
+   <path id="brows" d="M64 60 Q78 53 90 59 M110 59 Q122 53 136 60" stroke="#7a1d08" stroke-width="5" fill="none" stroke-linecap="round"/>
+   <ellipse id="mouth" cx="100" cy="120" rx="15" ry="4" fill="#4a0f06"/>
+   <ellipse cx="62" cy="106" rx="9" ry="5" fill="#ff9e80" opacity=".7"/><ellipse cx="138" cy="106" rx="9" ry="5" fill="#ff9e80" opacity=".7"/>
+  </g>
+ </g>
+</svg>
+<img id="logo" src="LOGO"><div id="chip"></div><div id="step"></div><div id="cap"></div>
+<div id="attr">Zdjęcia satelitarne: Sentinel-2 cloudless 2016 © EOX, dane Copernicus Sentinel (CC BY 4.0)</div>
+<script>/*MAPLIBRE*/</script>
+<script>/*DATA*/const KRAJE=/*KRAJE*/;
+const $=q=>document.querySelector(q),esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const c=x=>Math.max(0,Math.min(1,x)),E=x=>1-Math.pow(1-c(x),3),EIO=x=>{x=c(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},
+  back=x=>{x=c(x);const k=1.70158;return 1+(k+1)*Math.pow(x-1,3)+k*Math.pow(x-1,2)},lerp=(a,b,t)=>a+(b-a)*t;
+{let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647,g=$("#stars").getContext("2d");for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${.15+r()*.7})`;const z=r()<.06?2.4:1.2;g.fillRect(r()*1080,r()*1920,z,z)}}
+const S=EP.scenes,intro=S[0],outro=S.at(-1),body=S.filter(s=>!s.kind),FLY=2.0;
+const strip=w=>w.replace(/[.,!?…:;„”"]/g,"");
+const words=s=>s.groups.flat();
+const wordT=(s,w)=>{const x=words(s).find(x=>strip(x.w)===w);return x?x.t:null};
+const CAM=c=>({pt:0,pb:420,...c});
+const START={lon:12,lat:38,zoom:.9,pitch:0,bearing:0,pt:0,pb:0};
+const dist=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.lat-a.lat)*r/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin((b.lon-a.lon)*r/2)**2;return 2*Math.asin(Math.sqrt(x))/r};
+function fly(A,B,u){const e=EIO(u),d=dist(A,B);let dl=B.lon-A.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;
+  const zMid=Math.max(1.9,Math.min(A.zoom,B.zoom,8.2-Math.log2(d+1)*1.25)),zc=2*zMid-(A.zoom+B.zoom)/2;
+  return {lon:A.lon+dl*e,lat:lerp(A.lat,B.lat,e),zoom:(1-e)**2*A.zoom+2*(1-e)*e*zc+e*e*B.zoom,pitch:lerp(A.pitch,B.pitch,e)*(1-Math.sin(Math.PI*e)*.8),bearing:lerp(A.bearing,B.bearing,e),pt:lerp(A.pt,B.pt,e),pb:lerp(A.pb,B.pb,e)}}
+function drift(s,t){const b=CAM(s.cam),p=c((t-s.start-FLY)/Math.max(1,s.end-s.start-FLY));return {...b,zoom:b.zoom+.3*p,bearing:b.bearing+6*p}}
+const introCam=t=>{const u=c(t/Math.max(1,intro.end));const B=CAM(intro.cam);return fly(START,{...B,zoom:B.zoom},EIO(u)*.999)};
+function camera(t){
+  const si=S.findIndex(s=>t<s.end),k=si<0?S.length-1:si,s=S[k];
+  if(k===0)return introCam(t);
+  const prev=k===1?introCam(intro.end):drift(S[k-1],S[k-1].end);
+  if(s.kind==="outro"){const B={lon:prev.lon+20,lat:25,zoom:1.8,pitch:0,bearing:0,pt:600,pb:0};const u=(t-s.start)/2.6;const cm=fly(prev,B,u);if(u>1)cm.lon=B.lon+(t-s.start-2.6)*6;return cm}
+  const u=(t-s.start)/FLY;return u<1?fly(prev,CAM(s.cam),u):drift(s,t)}
+const map=new maplibregl.Map({container:"map",interactive:false,pixelRatio:window.MAPPR||1,attributionControl:false,fadeDuration:0,preserveDrawingBuffer:true,maxTileCacheSize:800,
+  center:[START.lon,START.lat],zoom:START.zoom,
+  style:{version:8,projection:{type:"globe"},sky:{"atmosphere-blend":["interpolate",["linear"],["zoom"],0,1,4,1,7,0]},
+    sources:{s2:{type:"raster",tiles:["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg"],tileSize:256,maxzoom:14},kr:{type:"geojson",data:KRAJE},
+      rt:{type:"geojson",data:{type:"FeatureCollection",features:[]}}},
+    layers:[{id:"s2",type:"raster",source:"s2",paint:{"raster-fade-duration":0,"raster-saturation":.1,"raster-contrast":.08}},
+      {id:"bord",type:"line",source:"kr",paint:{"line-color":"#ffffff","line-opacity":.3,"line-width":1.4}},
+      {id:"fill",type:"fill",source:"kr",filter:["in",["get","cc"],["literal",[]]],paint:{"fill-color":"#ff3b3b","fill-opacity":.16}},
+      {id:"glow",type:"line",source:"kr",filter:["in",["get","cc"],["literal",[]]],paint:{"line-color":"#ff3b3b","line-width":16,"line-blur":12,"line-opacity":.9}},
+      {id:"edge",type:"line",source:"kr",filter:["in",["get","cc"],["literal",[]]],paint:{"line-color":"#ffe0e0","line-width":3.5}},
+      {id:"rtglow",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ffcf3f","line-width":14,"line-blur":10,"line-opacity":.55}},
+      {id:"rtline",type:"line",source:"rt",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ffcf3f","line-width":6,"line-dasharray":[2,1.4]}}]}});
+window.READY=new Promise(r=>map.once("idle",r));
+const idle=()=>new Promise(r=>{const to=setTimeout(r,15000);map.once("idle",()=>{clearTimeout(to);r()});map.triggerRepaint()});
+$("#title .h").textContent=EP.title;$("#title .d").textContent=EP.sub;
+$("#step").innerHTML=body.map(()=>"<i><b></b></i>").join("");
+// trasa: gęste punkty po łuku (ładna linia na globusie), czasy dojścia do kolejnych punktów
+const routeOf=s=>{if(!s.route)return null;const pts=s.route,dense=[],seg=[];
+  for(let i=1;i<pts.length;i++){const A=pts[i-1],B=pts[i];for(let k=0;k<=40;k++){const u=k/40;dense.push([lerp(A.lon,B.lon,u),lerp(A.lat,B.lat,u)+Math.sin(Math.PI*u)*.35])}seg.push(wordT(s,B.at))}
+  return {pts,dense,seg}};
+let lastHL="",lastRT=null,pinScene=-1;
+const setHL=l=>{const k=l.join();if(k===lastHL)return;lastHL=k;for(const id of ["fill","glow","edge"])map.setFilter(id,["in",["get","cc"],["literal",l]])};
+// położenie na trasie w chwili t: [lon,lat], indeks odcinka, postęp (0..1 całości)
+function along(s,R,t){const n=R.pts.length-1;let t0=s.start+FLY+.3;
+  for(let i=0;i<n;i++){const t1=Math.max(t0+1.2,(R.seg[i]??t0+3)-.2);if(t<t1||i===n-1){const r=c((t-t0)/(t1-t0)),u=EIO(r),idx=i*41+Math.round(u*40);
+      return {p:R.dense[idx],idx,done:i+r,moving:t>t0&&t<t1}}t0=t1}}
+// Globik
+const M=$("#m"),MS=$("#mshadow");
+function mascot(x,y,sc,{walk=0,talk=0,face=1,wave=0,t=0,op=1}){
+  M.style.transform=`translate(${x-100}px,${y-296}px) scale(${sc*face},${sc})`;M.style.opacity=op;
+  MS.style.transform=`translate(${x}px,${y}px) scale(${sc})`;MS.style.opacity=op;
+  const ph=t*9,sw=walk*Math.sin(ph)*26,bob=walk?Math.abs(Math.sin(ph))*-7:Math.sin(t*2.2)*2.5;
+  $("#mb").setAttribute("transform",`translate(0 ${bob})`);
+  $("#legL").setAttribute("transform",`rotate(${sw} 86 205)`);$("#legR").setAttribute("transform",`rotate(${-sw} 114 205)`);
+  $("#armL").setAttribute("transform",`rotate(${walk?-sw*.8:Math.sin(t*1.7)*4} 68 165)`);
+  $("#armR").setAttribute("transform",wave?`rotate(${-110+Math.sin(t*10)*22} 132 165)`:`rotate(${walk?sw*.6:-10+talk*6*Math.sin(t*3)} 132 165)`);
+  $("#head").setAttribute("transform",`rotate(${walk?Math.sin(ph)*3:Math.sin(t*1.3)*3+talk*2*Math.sin(t*5)} 100 150)`);
+  const blink=(t%3.7)<.12?.1:1;$("#eyes").setAttribute("transform",`translate(0 ${82*(1-blink)}) scale(1 ${blink})`);
+  $("#mouth").setAttribute("ry",3+talk*12);$("#mouth").setAttribute("rx",15-talk*3)}
+const speaking=(s,t)=>{const w=words(s).find(x=>t>=x.t-.03&&t<=x.e+.04);return w?.45+.55*Math.abs(Math.sin(t*17)):0};
+async function draw(t){
+  const si=S.findIndex(s=>t<s.end),k=si<0?S.length-1:si,s=S[k],l=t-s.start,isBody=!s.kind;
+  const cm=camera(t);map.jumpTo({center:[cm.lon,cm.lat],zoom:cm.zoom,pitch:cm.pitch,bearing:cm.bearing,padding:{top:cm.pt,bottom:cm.pb,left:0,right:0}});
+  const R=isBody?routeOf(s):null;
+  // podświetlone kraje (+ kolejne na trasie, gdy Globik do nich dojdzie)
+  const hl=[...(isBody&&l>FLY-.6?s.hl??[]:[])];let pos=null;
+  if(R){pos=along(s,R,t);R.pts.forEach((p,j)=>{if(p.hl&&j>0&&pos.done>=j-.15)hl.push(p.hl)})}
+  setHL(hl);
+  const rtKey=R?pos.idx:-1;if(rtKey!==lastRT){lastRT=rtKey;
+    map.getSource("rt").setData({type:"FeatureCollection",features:R&&pos.idx>0?[{type:"Feature",geometry:{type:"LineString",coordinates:R.dense.slice(0,pos.idx+1)}}]:[]})}
+  await idle();
+  // pinezki
+  const pinsEl=$("#pins"),list=isBody?(R?R.pts:s.pins??[]):[];
+  if(pinScene!==k){pinScene=k;pinsEl.innerHTML=list.map(p=>`<div class="pin ${p.red?"red":""}"><div class="ring"></div><div class="dot"></div><div class="lab">${p.flag?`<img src="${p.flag}">`:""}<span>${esc(p.label)}</span></div></div>`).join("")}
+  [...pinsEl.children].forEach((d,j)=>{const p=list[j],q=map.project([p.lon,p.lat]);
+    const at=R?(j===0?s.start+FLY:(R.seg[j-1]??s.start+FLY)-.1):(p.at?wordT(s,p.at)??s.start+FLY:s.start+FLY+j*.4);
+    const a=c((t-Math.max(at,s.start+FLY-.2))/.35);d.style.transform=`translate(${q.x}px,${q.y}px)`;d.style.opacity=a;
+    d.querySelector(".dot").style.transform=`scale(${back(a)})`;const rp=((t-at)%1.4+1.4)%1.4/1.4,ring=d.querySelector(".ring");
+    ring.style.display=p.red?"":"none";ring.style.opacity=a*(1-rp);ring.style.transform=`scale(${1+rp*2.4})`;
+    const lab=d.querySelector(".lab");lab.style.opacity=c((t-at-.1)/.35);const w=lab.offsetWidth;lab.style.left=p.side==="left"||q.x+32+w>1040?`${-32-w}px`:"32px"});
+  // tytuł (intro) i outro
+  const ta=k===0?1-c((t-2.6)/.4):0;$("#title").style.display=ta>0?"":"none";$("#title").style.opacity=ta;$("#title").style.transform=`scale(${lerp(1.2,1,E(t/.6))})`;
+  $("#outro").style.display=s.kind==="outro"?"":"none";if(s.kind==="outro"){const a=E((l-1.6)/.6);$("#outro").style.opacity=a;$("#outro").style.transform=`scale(${lerp(.85,1,a)})`}
+  // pasek i dział
+  [...$("#step").children].forEach((d,j)=>{const st=body[j];d.firstChild.style.transform=`scaleX(${c((t-st.start)/(st.end-st.start))})`});
+  $("#step").style.opacity=$("#chip").style.opacity=isBody?1:0;$("#chip").innerHTML=isBody?`<b>●</b> ${esc(s.tag)}`:"";
+  // liczba
+  const f=isBody&&s.facts?s.facts[0]:null,ft=f?Math.max((wordT(s,f[2])??s.start+s.len*.5)-.1,s.start+FLY+.4):1e9,fo=c((t-ft)/.45);
+  $("#fact").style.display=fo>0?"":"none";if(fo>0){$("#fact .v").textContent=f[0];$("#fact .l").textContent=f[1];$("#fact .v").style.transform=`scale(${lerp(.4,1,back(fo))})`;$("#fact").style.opacity=c(fo*1.6);$("#fact .l").style.opacity=c((fo-.3)/.7)}
+  $("#note").textContent=isBody&&s.note?s.note:"";$("#note").style.opacity=R?c((t-s.start-FLY)/.5):0;
+  // Globik: w rogu opowiada, na trasie idzie po mapie, w outro macha
+  const talk=speaking(s,t);
+  if(R&&t>s.start+FLY-.1){const q=map.project(pos.p),nx=R.dense[Math.min(R.dense.length-1,pos.idx+2)],qn=map.project(nx);
+    const a=c((t-s.start-FLY+.1)/.3);mascot(q.x,q.y,.62*back(a),{walk:pos.moving?1:0,talk:pos.moving?0:talk,face:qn.x<q.x-1?-1:1,t})}
+  else if(s.kind==="outro"){const a=E((l-.8)/.6);mascot(540,1560,lerp(.6,1.45,a),{talk,wave:l>1.6,t})}
+  else{const a=k===0?E((t-2.7)/.5):1,out=R?c((l-FLY+.5)/.4):0;mascot(175,1735,(1.35*back(a))*(1-out),{talk,t,op:a})}
+  // napisy słowo po słowie
+  const gs=s.groups,gi=gs.findLastIndex(x=>x[0].t<=t+.06),G=gi>=0?gs[gi]:gs[0];
+  $("#cap").style.display=(k===0&&t<2.9)||s.kind==="outro"?"none":"";
+  $("#cap").innerHTML=G.map((x,j)=>{const nx=G[j+1];return `<i class="${t<x.t-.02?"no":!nx||t<nx.t?"now":""}">${esc(x.w)}</i>`}).join(" ");
+}
+</script>

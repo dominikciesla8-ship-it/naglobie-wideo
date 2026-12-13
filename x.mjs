@@ -39,7 +39,7 @@ const me = await fetch(`${API}/users/me`, { headers: auth }).then((r) => r.json(
 console.log(`Konto X: ${me.data ? `@${me.data.username}` : JSON.stringify(me.errors ?? me.detail ?? me)}`);
 if (process.argv.includes("--sprawdz")) process.exit(0);
 
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node x.mjs RRRR-MM-DD");
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node x.mjs RRRR-MM-DD");
 const done = `out/${day}/x.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na X (${done}).`);
 const video = fs.readFileSync(`out/${day}/skrot.mp4`);
@@ -49,7 +49,7 @@ const len = (t) => [...t].reduce((n, ch) => n + (ch.codePointAt(0) <= 0x10ff ? 1
 const lines = fs.readFileSync(`odcinki/${day}.opis.txt`, "utf8").split("\n").map((l) => l.trim()).filter(Boolean);
 const head = lines[0];
 const points = lines.filter((l) => /^▪️/.test(l)).map((l) => `- ${l.replace(/^▪️\s*/, "")}`);
-const FOOT = "Skrót dnia Na Globie 🌍";
+const FOOT = day.startsWith("temat-") ? "Na Globie wyjaśnia 🌍" : "Skrót dnia Na Globie 🌍";
 const build = (pts) => [head, pts.join("\n"), FOOT].filter(Boolean).join("\n\n");
 const used = [];
 for (const p of points) if (len(build([...used, p])) <= 280) used.push(p); else break;

@@ -8,7 +8,7 @@ const GRAPH = "https://graph.facebook.com/v24.0";
 const token = process.env.IG_TOKEN;
 if (!token) throw new Error("Brak IG_TOKEN (token strony Na Globie).");
 const day = process.argv[2];
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node facebook.mjs RRRR-MM-DD");
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node facebook.mjs RRRR-MM-DD");
 const done = `out/${day}/facebook.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na Facebooka (${done}).`);
 

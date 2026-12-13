@@ -1,0 +1,176 @@
+{
+ "publish": "2026-12-14 12:00",
+ "video": "https://9uskfp6hekvaxr9d.public.blob.vercel-storage.com/wideo/temat-kijow.mp4",
+ "title": "Zamach w Kijowie",
+ "sub": "Co wiemy po trzech dniach",
+ "scenes": [
+  {
+   "kind": "intro",
+   "text": "Bomba w samochodzie w samym centrum Kijowa. Zginął ukraiński generał, a podejrzany według Kijowa uciekł… przez Polskę. Oto, co wiemy.",
+   "cam": {
+    "lon": 30.52,
+    "lat": 50.45,
+    "zoom": 4.2,
+    "pitch": 0,
+    "bearing": 0
+   }
+  },
+  {
+   "tag": "Kijów",
+   "text": "Piątek, <11|jedenasty> grudnia, rano. Ulica Wielka Żytomierska, kilkaset metrów od polskiej ambasady. Wybucha samochód osobowy. Giną cztery osoby, jedna jest ranna.",
+   "cam": {
+    "lon": 30.5128,
+    "lat": 50.4528,
+    "zoom": 13.2,
+    "pitch": 50,
+    "bearing": -15
+   },
+   "hl": [
+    "UA"
+   ],
+   "pins": [
+    {
+     "lon": 30.517,
+     "lat": 50.4553,
+     "label": "Miejsce wybuchu",
+     "at": "Żytomierska",
+     "red": true
+    },
+    {
+     "lon": 30.5094,
+     "lat": 50.451,
+     "label": "Ambasada RP",
+     "at": "ambasady",
+     "cc": "pl",
+     "side": "left"
+    }
+   ],
+   "facts": [
+    [
+     "4",
+     "ofiary śmiertelne",
+     "osoby"
+    ]
+   ]
+  },
+  {
+   "tag": "Ofiary",
+   "text": "Wśród zabitych jest generał brygady Serhij Sirczenko. Bohater Ukrainy, były dowódca <11.|jedenastego> Korpusu Armijnego. Zginęło też dwóch oficerów z jego otoczenia.",
+   "cam": {
+    "lon": 30.517,
+    "lat": 50.4553,
+    "zoom": 11.8,
+    "pitch": 30,
+    "bearing": 10
+   },
+   "hl": [
+    "UA"
+   ],
+   "pins": [
+    {
+     "lon": 30.517,
+     "lat": 50.4553,
+     "label": "Kijów",
+     "cc": "ua",
+     "red": true
+    }
+   ],
+   "facts": [
+    [
+     "3",
+     "wojskowych wśród ofiar",
+     "oficerów"
+    ]
+   ]
+  },
+  {
+   "tag": "Śledztwo",
+   "text": "Prokuratura uznała wybuch za akt terroru. Śledztwo prowadzi <SBU|es-be-u>. Służba twierdzi, że tylko w tym roku udaremniła <152|sto pięćdziesiąt dwa> podobne zamachy.",
+   "cam": {
+    "lon": 31.0,
+    "lat": 49.6,
+    "zoom": 5.15,
+    "pitch": 15,
+    "bearing": 0
+   },
+   "hl": [
+    "UA"
+   ],
+   "facts": [
+    [
+     "152",
+     "udaremnione zamachy w tym roku, według SBU",
+     "152"
+    ]
+   ]
+  },
+  {
+   "tag": "Ucieczka",
+   "text": "Prezydent Zełenski mówi, że podejrzany to emerytowany wojskowy z powiązaniami z Rosją. W chwili wybuchu miał przekroczyć granicę z Polską. A potem, według ukraińskiego wywiadu, wyjechać przez Białoruś.",
+   "cam": {
+    "lon": 27.0,
+    "lat": 51.4,
+    "zoom": 5.15,
+    "pitch": 20,
+    "bearing": 0,
+    "pt": 380,
+    "pb": 380
+   },
+   "hl": [
+    "UA"
+   ],
+   "walk": true,
+   "route": [
+    {
+     "lon": 30.52,
+     "lat": 50.45,
+     "label": "Kijów",
+     "cc": "ua"
+    },
+    {
+     "lon": 23.1,
+     "lat": 51.0,
+     "label": "Polska",
+     "cc": "pl",
+     "hl": "PL",
+     "at": "Polską",
+     "side": "left"
+    },
+    {
+     "lon": 26.0,
+     "lat": 53.0,
+     "label": "Białoruś",
+     "cc": "by",
+     "hl": "BY",
+     "at": "Białoruś"
+    }
+   ],
+   "note": "trasa poglądowa, według Zełenskiego"
+  },
+  {
+   "tag": "Uwaga",
+   "text": "Ważne: to wersja strony ukraińskiej. Polska jej nie potwierdziła, a nazwisko podejrzanego nie jest znane. Podejrzenie to jeszcze nie dowód winy.",
+   "cam": {
+    "lon": 19.4,
+    "lat": 52.0,
+    "zoom": 5.2,
+    "pitch": 10,
+    "bearing": 0
+   },
+   "hl": [
+    "PL"
+   ],
+   "facts": [
+    [
+     "?",
+     "brak potwierdzenia polskich służb",
+     "Polska"
+    ]
+   ]
+  },
+  {
+   "kind": "outro",
+   "text": "Więcej na <naglobie.pl|na globie kropka pe el>. Obserwuj, żeby niczego nie przegapić."
+  }
+ ]
+}

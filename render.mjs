@@ -2,7 +2,8 @@
 import fs from "node:fs"; import path from "node:path"; import { execFileSync, spawn } from "node:child_process"; import puppeteer from "puppeteer-core";
 if (fs.existsSync(".env")) process.loadEnvFile(".env");
 const day = process.argv[2], stills = process.argv.includes("--stills"), styl = process.argv.find((a) => a.startsWith("--styl="))?.slice(7) ?? "1", suf = styl === "1" ? "" : `-${styl}`;
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node render.mjs RRRR-MM-DD");
+// dzień (RRRR-MM-DD) albo nazwa odcinka tematycznego (np. temat-kijow, z --styl=temat)
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node render.mjs RRRR-MM-DD");
 const ep = JSON.parse(fs.readFileSync(`odcinki/${day}.json`)), dir = `out/${day}`, FPS = 30, GAP = 0.4;
 fs.mkdirSync(dir, { recursive: true });
 const ff = (...a) => execFileSync("ffmpeg", ["-y", "-v", "error", ...a]);
@@ -58,6 +59,8 @@ for (const [i, s] of ep.scenes.entries()) {
   if (s.slug) { const f = `${dir}/foto-${i}.jpg`; if (!fs.existsSync(f)) { const r = await get(`https://naglobie.pl/zdjecie/${s.slug}/4x3.jpg`); if (!r.ok) throw new Error(`Zdjęcie ${s.slug}: ${r.status}`); fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
     s.img = "data:image/jpeg;base64," + fs.readFileSync(f).toString("base64"); }
   if (s.geo?.cc) { const fl = `node_modules/flag-icons/flags/4x3/${s.geo.cc.toLowerCase()}.svg`; if (fs.existsSync(fl)) s.flag = "data:image/svg+xml;base64," + fs.readFileSync(fl).toString("base64"); }
+  // flagi przy pinezkach i punktach trasy (odcinki tematyczne)
+  for (const o of [...(s.pins ?? []), ...(s.route ?? [])]) if (o.cc) { const fl = `node_modules/flag-icons/flags/4x3/${o.cc}.svg`; if (fs.existsSync(fl)) o.flag = "data:image/svg+xml;base64," + fs.readFileSync(fl).toString("base64"); }
   at = s.end;
 }
 const total = at; console.log(`Długość: ${total.toFixed(1)} s`);
@@ -70,8 +73,8 @@ const font = (w, n) => `@font-face{font-family:Fira;font-weight:${w};src:url(dat
 const html = fs.readFileSync(`scena${suf}.html`, "utf8").replace("/*FONTS*/", font(500, "Medium") + font(700, "Bold") + font(900, "Black")).replace("LOGODARK", () => "data:image/png;base64," + b64("assets/logo.png")).replace("LOGO", () => "data:image/png;base64," + b64("assets/logo-light.png")).replace("/*MAPLIBRE*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.js", "utf8")).replace("/*MAPCSS*/", () => fs.readFileSync("node_modules/maplibre-gl/dist/maplibre-gl.css", "utf8")).replace("/*KRAJE*/", () => fs.readFileSync("assets/geo/kraje.geojson", "utf8")).replace("/*DATA*/", () => `const EP=${JSON.stringify(ep).replace(/</g, "\\u003c")},TOTAL=${total};`);
 // Mapa (styl 3) bez karty graficznej liczy procesor — dlatego: mapa w niższej rozdzielczości (MAPPR, napisy zostają ostre)
 // i kilka przeglądarek naraz, każda robi swój kawałek filmu (RENDER_WORKERS); na końcu kawałki łączymy bez ponownego kodowania.
-const MAPPR = +(process.env.MAPPR || (styl === "3" ? 0.5 : 1));
-const WORKERS = Math.max(1, +(process.env.RENDER_WORKERS || (styl === "3" ? Math.min(4, (await import("node:os")).availableParallelism()) : 1)));
+const MAPPR = +(process.env.MAPPR || (styl === "3" || styl === "temat" ? 0.5 : 1));
+const WORKERS = Math.max(1, +(process.env.RENDER_WORKERS || (styl === "3" || styl === "temat" ? Math.min(4, (await import("node:os")).availableParallelism()) : 1)));
 const page = async () => {
   const br = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", headless: true, protocolTimeout: 180000, args: ["--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const pg = await br.newPage(); await pg.setViewport({ width: 1080, height: 1920 });

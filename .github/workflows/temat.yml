@@ -1,0 +1,45 @@
+name: Film tematyczny (Wyjaśniamy)
+on:
+  schedule:
+    - cron: "15 10 * * *" # 11:15 czasu polskiego zimą — skrypt sam czeka do godziny z odcinka i nic nie robi w inne dni
+    - cron: "50 10 * * *" # zapasowo, gdyby GitHub zgubił pierwszy start (drugi raz nic nie wrzuci)
+  workflow_dispatch:
+    inputs:
+      temat:
+        description: "Nazwa odcinka (np. temat-kijow)"
+        required: true
+      teraz:
+        description: "Publikuj od razu"
+        type: boolean
+        default: false
+concurrency: temat
+jobs:
+  publikacja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Publikacja
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          REPORT_EMAIL: ${{ secrets.REPORT_EMAIL }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            for f in odcinki/temat-*.json; do node temat.mjs "$(basename "$f" .json)"; done
+          else node temat.mjs "${{ inputs.temat }}" ${{ inputs.teraz && '--teraz' || '' }}; fi

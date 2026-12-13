@@ -39,7 +39,7 @@ const ch = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snip
 console.log(`Kanał YouTube: ${ch.items?.[0]?.snippet?.title ?? JSON.stringify(ch.error?.message ?? ch)}`);
 if (process.argv.includes("--sprawdz")) process.exit(0);
 
-if (!/^\d{4}-\d\d-\d\d$/.test(day ?? "")) throw new Error("Podaj dzień: node youtube.mjs RRRR-MM-DD");
+if (!/^\d{4}-\d\d-\d\d$|^temat-[\w-]+$/.test(day ?? "")) throw new Error("Podaj dzień: node youtube.mjs RRRR-MM-DD");
 const done = `out/${day}/youtube.json`;
 if (fs.existsSync(done)) throw new Error(`Ten odcinek już poszedł na YouTube (${done}).`);
 const video = fs.readFileSync(`out/${day}/skrot.mp4`);
