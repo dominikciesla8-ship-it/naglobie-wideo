@@ -32,11 +32,12 @@ if (process.argv.includes("--o-19") && (hour < 19 || hour > 22)) {
 async function postedToday() {
   const { IG_USER_ID: ig, IG_TOKEN: token } = process.env;
   if (!ig || !token) return false;
-  const q = new URLSearchParams({ fields: "timestamp", limit: "5", access_token: token });
+  const q = new URLSearchParams({ fields: "timestamp,caption", limit: "8", access_token: token });
   const j = await (await fetch(`https://graph.facebook.com/v24.0/${ig}/media?${q}`)).json();
   if (j.error) throw new Error(`Instagram: ${j.error.message}`);
   const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ });
-  return (j.data ?? []).some((m) => fmt.format(new Date(m.timestamp)) === day);
+  // liczy się tylko skrót dnia (jego opis ma „Dziś w skrócie”), nie film tematyczny „Wyjaśniamy” z tego samego dnia
+  return (j.data ?? []).some((m) => fmt.format(new Date(m.timestamp)) === day && (m.caption ?? "").includes("Dziś w skrócie"));
 }
 if (!dry && (await postedToday())) {
   log("Dzisiejszy skrót już jest na Instagramie — nic nie robię.");
@@ -80,8 +81,8 @@ try {
   // Instagram nie ma planowania przez API — czekamy do 20:00 czasu polskiego
   const hm = () => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now());
   if (!now) while (hm() < "20:00") await new Promise((r) => setTimeout(r, 20_000));
-  // po 22:00 (godziny ciszy) nie publikujemy — lepiej dzień bez filmu niż film w nocy
-  if (hm() >= "22:00") throw new Error(`Film gotowy dopiero o ${hm()} — po 22:00 nie publikuję.`);
+  // po 22:00 (godziny ciszy) automat nie publikuje — chyba że ktoś kliknął ręcznie (--teraz, przycisk w aplikacji)
+  if (!now && hm() >= "22:00") throw new Error(`Film gotowy dopiero o ${hm()} — po 22:00 nie publikuję.`);
   if (fs.existsSync("WSTRZYMAJ")) throw new Error("Wstrzymano przed publikacją (plik WSTRZYMAJ).");
   log("Instagram");
   run("publikuj.mjs", day);
