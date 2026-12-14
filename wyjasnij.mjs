@@ -52,9 +52,9 @@ const sources = used.map((a) => `### ${a.slug}\n${a.title}\nopublikowano: ${new 
 const RULES = `Piszesz scenariusz pionowego filmu „Na Globie wyjaśnia” o jednej sprawie. Lektor czyta tekst, na ekranie są napisy, mapa satelitarna (globus) i animowana maskotka Globik, która „opowiada”, a w scenie z trasą idzie po mapie. Publikacja dziś w południe; sprawa jest z wczoraj.
 
 Struktura (pole scenes, 4–5 scen merytorycznych):
-- intro: 1–2 zdania haczyka — co się stało i dlaczego warto słuchać (np. „Bomba w samochodzie w centrum Kijowa. Zginął generał, a podejrzany miał uciec przez Polskę. Oto, co wiemy.”). 18–30 słów.
-- sceny merytoryczne: każda to jeden krok opowieści (co się stało → kto/ile → śledztwo/reakcje → co dalej / czego nie wiemy). 22–40 słów na scenę. Ostatnia scena mówi uczciwie, co jest niepewne albo co będzie dalej.
-- Cały tekst lektora razem: 150–200 słów (film ok. 70 sekund).
+- intro: 1–2 zdania haczyka — co się stało i dlaczego warto słuchać (np. „Bomba w samochodzie w centrum Kijowa. Zginął generał, a podejrzany miał uciec przez Polskę. Oto, co wiemy.”). 15–25 słów.
+- sceny merytoryczne: każda to jeden krok opowieści (co się stało → kto/ile → śledztwo/reakcje → co dalej / czego nie wiemy). 20–32 słowa na scenę. Ostatnia scena mówi uczciwie, co jest niepewne albo co będzie dalej.
+- Cały tekst lektora razem: 120–160 słów (film ok. 65 sekund — dłuższy nudzi i za długo się robi).
 - Prosto, jak w radiowym serwisie, bez ocen i przymiotników typu „szokujący”.
 
 Fakty: WYŁĄCZNIE z podanych artykułów. Żadnych liczb, nazwisk, dat ani cytatów spoza tekstu. Sprawy niepotwierdzone podawaj z atrybucją („według…”, „twierdzi”, „wstępnie”).
@@ -104,7 +104,7 @@ const problems = (e) => {
   const all = [e.intro.text, ...e.scenes.map((s) => s.text)];
   if (e.scenes.length < 4 || e.scenes.length > 5) out.push(`Ma być 4–5 scen, jest ${e.scenes.length}.`);
   const total = all.reduce((n, t) => n + wordsOf(t).length, 0);
-  if (total < 135 || total > 210) out.push(`Tekst lektora ma razem ${total} słów (ma być 150–200).`);
+  if (total < 110 || total > 170) out.push(`Tekst lektora ma razem ${total} słów (ma być 120–160).`);
   for (const [i, t] of all.entries()) {
     if (/\d/.test(t.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`Scena ${i}: cyfra poza składnią <napis|wymowa>.`);
     if (/[<>|]/.test(t.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`Scena ${i}: zepsuta składnia <napis|wymowa>.`);
