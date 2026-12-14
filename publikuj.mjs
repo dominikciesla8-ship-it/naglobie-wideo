@@ -39,13 +39,16 @@ if (!process.env.BLOB_READ_WRITE_TOKEN) throw new Error("Brak BLOB_READ_WRITE_TO
 // 1. film na chwilę pod publicznym (nieodgadywalnym) linkiem
 const blob = await put(`skrot-${day}.mp4`, fs.readFileSync(file), { access: "public", addRandomSuffix: true, contentType: "video/mp4" });
 console.log(`Wysłano ${(size / 1e6).toFixed(1)} MB do schowka, Instagram pobiera film…`);
-const cleanup = () => del(blob.url).catch(() => {});
+// okładka (out/DZIEŃ/okladka.jpg z okladka-auto.mjs) — gdy jej nie ma, klatka z 1,5 s filmu
+const coverFile = `out/${day}/okladka.jpg`;
+const cover = fs.existsSync(coverFile) ? await put(`okladka-${day}.jpg`, fs.readFileSync(coverFile), { access: "public", addRandomSuffix: true, contentType: "image/jpeg" }) : null;
+const cleanup = () => Promise.all([del(blob.url), cover && del(cover.url)]).catch(() => {});
 
 try {
   // 2. kontener na Reels — Instagram sam pobiera film z linku
   const box = await api(`${ig}/media`, {
     method: "POST",
-    params: { media_type: "REELS", video_url: blob.url, caption, share_to_feed: "true", thumb_offset: "1500" },
+    params: { media_type: "REELS", video_url: blob.url, caption, share_to_feed: "true", ...(cover ? { cover_url: cover.url } : { thumb_offset: "1500" }) },
   });
   console.log("Kontener:", box.id);
 

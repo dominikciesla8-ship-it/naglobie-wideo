@@ -49,6 +49,8 @@ if (!now) while (hm() < ptime) await new Promise((r) => setTimeout(r, 15_000));
   const j = await fetch(`https://graph.facebook.com/v24.0/${process.env.IG_USER_ID}/media?${q}`).then((r) => r.json()).catch(() => ({}));
   if ((j.data ?? []).some((m) => (m.caption ?? "").trim().startsWith(head))) { log("Ten film już jest na Instagramie — nic nie robię."); process.exit(0); }
 }
+log("Okładka");
+try { run("okladka-auto.mjs", name); } catch (e) { log("Okładka nie wyszła:", e.message); }
 log("Instagram");
 try { run("publikuj.mjs", name); }
 catch (e) { await notify(`Na Globie: film „${ep.title}” NIE poszedł`, `Instagram odrzucił film, reszty nie wysyłam:\n\n${e.message}`); throw e; }

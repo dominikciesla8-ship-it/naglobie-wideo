@@ -67,6 +67,11 @@ const up = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": "v
 const res = await up.json().catch(() => ({}));
 if (!up.ok || !res.id) throw new Error(`Wysyłka na YouTube nie powiodła się: ${up.status} ${JSON.stringify(res.error?.message ?? res).slice(0, 400)}`);
 
+// okładka (YouTube wymaga zweryfikowanego kanału; błąd tylko w logu)
+if (fs.existsSync(`out/${day}/okladka-mala.jpg`)) {
+  const t = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${res.id}`, { method: "POST", headers: { ...auth, "Content-Type": "image/jpeg" }, body: fs.readFileSync(`out/${day}/okladka-mala.jpg`) }).catch((e) => ({ ok: false, text: async () => e.message }));
+  console.log(t.ok ? "Okładka ustawiona" : `Okładka nie weszła: ${(await t.text()).slice(0, 200)}`);
+}
 const url = `https://youtube.com/shorts/${res.id}`;
 fs.writeFileSync(done, JSON.stringify({ id: res.id, url, privacy: res.status?.privacyStatus, at: Date.now() }, null, 1));
 

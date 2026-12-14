@@ -84,6 +84,8 @@ try {
   // po 22:00 (godziny ciszy) automat nie publikuje — chyba że ktoś kliknął ręcznie (--teraz, przycisk w aplikacji)
   if (!now && hm() >= "22:00") throw new Error(`Film gotowy dopiero o ${hm()} — po 22:00 nie publikuję.`);
   if (fs.existsSync("WSTRZYMAJ")) throw new Error("Wstrzymano przed publikacją (plik WSTRZYMAJ).");
+  log("Okładka");
+  try { run("okladka-auto.mjs", day); } catch (e) { log("Okładka nie wyszła:", e.message); }
   log("Instagram");
   run("publikuj.mjs", day);
   const info = JSON.parse(fs.readFileSync(`out/${day}/instagram.json`, "utf8"));

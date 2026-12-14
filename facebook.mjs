@@ -53,6 +53,16 @@ for (let i = 0; ; i++) {
   if (pub === "complete") break;
   if (i >= 60) throw new Error("Facebook przetwarza rolkę zbyt długo (ponad 10 minut).");
 }
+// okładka rolki — błąd tylko w logu
+if (fs.existsSync(`out/${day}/okladka.jpg`)) {
+  try {
+    const fd = new FormData();
+    fd.append("access_token", token); fd.append("is_preferred", "true");
+    fd.append("source", new Blob([fs.readFileSync(`out/${day}/okladka.jpg`)], { type: "image/jpeg" }), "okladka.jpg");
+    const t = await (await fetch(`${GRAPH}/${start.video_id}/thumbnails`, { method: "POST", body: fd })).json();
+    console.log(t.error ? `Okładka nie weszła: ${t.error.message}` : "Okładka ustawiona");
+  } catch (e) { console.log("Okładka nie weszła:", e.message); }
+}
 const url = `https://www.facebook.com/reel/${start.video_id}`;
 fs.writeFileSync(done, JSON.stringify({ video_id: start.video_id, url, at: Date.now() }, null, 1));
 console.log("Opublikowano:", url);
