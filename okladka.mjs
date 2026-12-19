@@ -3,7 +3,8 @@
 import fs from "node:fs"; import puppeteer from "puppeteer-core";
 const [inp, out = inp.replace(/\.json$/, ".jpg")] = process.argv.slice(2);
 const C = JSON.parse(fs.readFileSync(inp, "utf8")), b64 = (f) => fs.readFileSync(f).toString("base64");
-if (C.person) C.person = "data:image/png;base64," + b64(C.person);
+if (C.person) C.person = `data:image/${C.person.endsWith(".webp") ? "webp" : "png"};base64,` + b64(C.person);
+if (C.flag) C.flag = "data:image/svg+xml;base64," + b64(C.flag);
 const font = (w, n) => `@font-face{font-family:Fira;font-weight:${w};src:url(data:font/woff2;base64,${b64(`assets/FiraSans-${n}.woff2`)})}`;
 const html = fs.readFileSync("okladka.html", "utf8").replace("/*FONTS*/", font(700, "Bold") + font(900, "Black"))
   .replace("LOGO", () => "data:image/png;base64," + b64("assets/logo-light.png"))

@@ -1,0 +1,393 @@
+[
+ {
+  "name": "Karol Nawrocki",
+  "en": "Karol Nawrocki",
+  "aliases": [
+   "Nawrocki",
+   "prezydent Nawrocki"
+  ],
+  "file": "File:Karol Nawrocki in 2025.jpg"
+ },
+ {
+  "name": "Donald Tusk",
+  "en": "Donald Tusk",
+  "aliases": [
+   "Tusk"
+  ]
+ },
+ {
+  "name": "Radosław Sikorski",
+  "en": "Radosław Sikorski",
+  "aliases": [
+   "Sikorski"
+  ]
+ },
+ {
+  "name": "Władysław Kosiniak-Kamysz",
+  "en": "Władysław Kosiniak-Kamysz",
+  "aliases": [
+   "Kosiniak-Kamysz"
+  ]
+ },
+ {
+  "name": "Andrzej Domański",
+  "en": "Andrzej Domański",
+  "aliases": [
+   "Domański"
+  ]
+ },
+ {
+  "name": "Jarosław Kaczyński",
+  "en": "Jarosław Kaczyński",
+  "aliases": [
+   "Kaczyński"
+  ]
+ },
+ {
+  "name": "Szymon Hołownia",
+  "en": "Szymon Hołownia",
+  "aliases": [
+   "Hołownia"
+  ],
+  "file": "File:Szymon Hołownia 2024 (cropped).jpg"
+ },
+ {
+  "name": "Włodzimierz Czarzasty",
+  "en": "Włodzimierz Czarzasty",
+  "aliases": [
+   "Czarzasty"
+  ],
+  "file": "File:Włodzimierz Czarzasty Sejm 2019 (cropped).jpg"
+ },
+ {
+  "name": "Sławomir Mentzen",
+  "en": "Sławomir Mentzen",
+  "aliases": [
+   "Mentzen"
+  ]
+ },
+ {
+  "name": "Krzysztof Bosak",
+  "en": "Krzysztof Bosak",
+  "aliases": [
+   "Bosak"
+  ]
+ },
+ {
+  "name": "Grzegorz Braun",
+  "en": "Grzegorz Braun",
+  "aliases": [
+   "Braun"
+  ],
+  "file": "File:Grzegorz Braun Sejm 2019.jpg"
+ },
+ {
+  "name": "Rafał Trzaskowski",
+  "en": "Rafał Trzaskowski",
+  "aliases": [
+   "Trzaskowski"
+  ]
+ },
+ {
+  "name": "Mateusz Morawiecki",
+  "en": "Mateusz Morawiecki",
+  "aliases": [
+   "Morawiecki"
+  ]
+ },
+ {
+  "name": "Andrzej Duda",
+  "en": "Andrzej Duda",
+  "aliases": [
+   "Duda"
+  ]
+ },
+ {
+  "name": "Przemysław Czarnek",
+  "en": "Przemysław Czarnek",
+  "aliases": [
+   "Czarnek"
+  ]
+ },
+ {
+  "name": "Marcin Kierwiński",
+  "en": "Marcin Kierwiński",
+  "aliases": [
+   "Kierwiński"
+  ]
+ },
+ {
+  "name": "Waldemar Żurek",
+  "en": "Waldemar Żurek",
+  "aliases": [
+   "Żurek"
+  ]
+ },
+ {
+  "name": "Donald Trump",
+  "en": "Donald Trump",
+  "aliases": [
+   "Trump"
+  ],
+  "file": "File:President Donald Trump (cropped).jpg"
+ },
+ {
+  "name": "JD Vance",
+  "en": "JD Vance",
+  "aliases": [
+   "Vance",
+   "J.D. Vance"
+  ]
+ },
+ {
+  "name": "Marco Rubio",
+  "en": "Marco Rubio",
+  "aliases": [
+   "Rubio"
+  ]
+ },
+ {
+  "name": "Pete Hegseth",
+  "en": "Pete Hegseth",
+  "aliases": [
+   "Hegseth"
+  ]
+ },
+ {
+  "name": "Steve Witkoff",
+  "en": "Steve Witkoff",
+  "aliases": [
+   "Witkoff"
+  ]
+ },
+ {
+  "name": "Volodymyr Zelenskyy",
+  "en": "Volodymyr Zelenskyy",
+  "aliases": [
+   "Zełenski",
+   "Wołodymyr Zełenski",
+   "Zelensky"
+  ]
+ },
+ {
+  "name": "Vladimir Putin",
+  "en": "Vladimir Putin",
+  "aliases": [
+   "Putin",
+   "Władimir Putin"
+  ]
+ },
+ {
+  "name": "Sergey Lavrov",
+  "en": "Sergey Lavrov",
+  "aliases": [
+   "Ławrow",
+   "Siergiej Ławrow",
+   "Lavrov"
+  ]
+ },
+ {
+  "name": "Dmitry Medvedev",
+  "en": "Dmitry Medvedev",
+  "aliases": [
+   "Miedwiediew"
+  ]
+ },
+ {
+  "name": "Alexander Lukashenko",
+  "en": "Alexander Lukashenko",
+  "aliases": [
+   "Łukaszenka",
+   "Aleksandr Łukaszenka"
+  ]
+ },
+ {
+  "name": "Xi Jinping",
+  "en": "Xi Jinping",
+  "aliases": [
+   "Xi"
+  ]
+ },
+ {
+  "name": "Kim Jong Un",
+  "en": "Kim Jong Un",
+  "aliases": [
+   "Kim Dzong Un"
+  ]
+ },
+ {
+  "name": "Friedrich Merz",
+  "en": "Friedrich Merz",
+  "aliases": [
+   "Merz"
+  ]
+ },
+ {
+  "name": "Emmanuel Macron",
+  "en": "Emmanuel Macron",
+  "aliases": [
+   "Macron"
+  ]
+ },
+ {
+  "name": "Keir Starmer",
+  "en": "Keir Starmer",
+  "aliases": [
+   "Starmer"
+  ]
+ },
+ {
+  "name": "Giorgia Meloni",
+  "en": "Giorgia Meloni",
+  "aliases": [
+   "Meloni"
+  ]
+ },
+ {
+  "name": "Pedro Sánchez",
+  "en": "Pedro Sánchez",
+  "aliases": [
+   "Sánchez"
+  ]
+ },
+ {
+  "name": "Viktor Orbán",
+  "en": "Viktor Orbán",
+  "aliases": [
+   "Orbán",
+   "Orban"
+  ]
+ },
+ {
+  "name": "Robert Fico",
+  "en": "Robert Fico",
+  "aliases": [
+   "Fico"
+  ],
+  "file": "File:Robert Fico, 2023.jpg"
+ },
+ {
+  "name": "Andrej Babiš",
+  "en": "Andrej Babiš",
+  "aliases": [
+   "Babiš",
+   "Babisz"
+  ]
+ },
+ {
+  "name": "Ursula von der Leyen",
+  "en": "Ursula von der Leyen",
+  "aliases": [
+   "von der Leyen"
+  ]
+ },
+ {
+  "name": "António Costa",
+  "en": "António Costa",
+  "aliases": [
+   "Costa"
+  ]
+ },
+ {
+  "name": "Kaja Kallas",
+  "en": "Kaja Kallas",
+  "aliases": [
+   "Kallas"
+  ]
+ },
+ {
+  "name": "Mark Rutte",
+  "en": "Mark Rutte",
+  "aliases": [
+   "Rutte"
+  ]
+ },
+ {
+  "name": "Recep Tayyip Erdoğan",
+  "en": "Recep Tayyip Erdoğan",
+  "aliases": [
+   "Erdoğan",
+   "Erdogan"
+  ]
+ },
+ {
+  "name": "Benjamin Netanyahu",
+  "en": "Benjamin Netanyahu",
+  "aliases": [
+   "Netanjahu",
+   "Netanyahu"
+  ]
+ },
+ {
+  "name": "Narendra Modi",
+  "en": "Narendra Modi",
+  "aliases": [
+   "Modi"
+  ]
+ },
+ {
+  "name": "Pope Leo XIV",
+  "en": "Pope Leo XIV",
+  "aliases": [
+   "Leon XIV",
+   "papież Leon XIV",
+   "Leo XIV"
+  ]
+ },
+ {
+  "name": "Elon Musk",
+  "en": "Elon Musk",
+  "aliases": [
+   "Musk"
+  ]
+ },
+ {
+  "name": "Mark Carney",
+  "en": "Mark Carney",
+  "aliases": [
+   "Carney"
+  ]
+ },
+ {
+  "name": "Javier Milei",
+  "en": "Javier Milei",
+  "aliases": [
+   "Milei"
+  ]
+ },
+ {
+  "name": "Luiz Inácio Lula da Silva",
+  "en": "Luiz Inácio Lula da Silva",
+  "aliases": [
+   "Lula"
+  ]
+ },
+ {
+  "name": "Ali Khamenei",
+  "en": "Ali Khamenei",
+  "aliases": [
+   "Chamenei"
+  ]
+ },
+ {
+  "name": "Sanae Takaichi",
+  "en": "Sanae Takaichi",
+  "aliases": [
+   "Takaichi"
+  ]
+ },
+ {
+  "name": "Yulia Svyrydenko",
+  "en": "Yulia Svyrydenko",
+  "aliases": [
+   "Swyrydenko"
+  ]
+ },
+ {
+  "name": "Andrii Sybiha",
+  "en": "Andrii Sybiha",
+  "aliases": [
+   "Sybiha"
+  ]
+ }
+]

@@ -1,0 +1,599 @@
+{
+ "donald-tusk": {
+  "name": "Donald Tusk",
+  "aliases": [
+   "Donald Tusk",
+   "Donald Tusk",
+   "Tusk"
+  ],
+  "file": "zdjecia/osoby/donald-tusk.webp",
+  "credit": "https://www.flickr.com/people/45198836@N04 (Wikimedia Commons, CC BY 2.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Donald_Tusk_EPP_Summit_2023.png"
+ },
+ "radoslaw-sikorski": {
+  "name": "Radosław Sikorski",
+  "aliases": [
+   "Radosław Sikorski",
+   "Radosław Sikorski",
+   "Sikorski"
+  ],
+  "file": "zdjecia/osoby/radoslaw-sikorski.webp",
+  "credit": "Martin Lahousse (Wikimedia Commons, CC BY-SA 3.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Rados%C5%82aw_Sikorski.jpg"
+ },
+ "wladyslaw-kosiniak-kamysz": {
+  "name": "Władysław Kosiniak-Kamysz",
+  "aliases": [
+   "Władysław Kosiniak-Kamysz",
+   "Władysław Kosiniak-Kamysz",
+   "Kosiniak-Kamysz"
+  ],
+  "file": "zdjecia/osoby/wladyslaw-kosiniak-kamysz.webp",
+  "credit": "U.S. Secretary of Defense (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:W%C5%82adys%C5%82aw_Kosiniak-Kamysz_2025_(cropped).jpg"
+ },
+ "andrzej-domanski": {
+  "name": "Andrzej Domański",
+  "aliases": [
+   "Andrzej Domański",
+   "Andrzej Domański",
+   "Domański"
+  ],
+  "file": "zdjecia/osoby/andrzej-domanski.webp",
+  "credit": "The Chancellery of the Prime Minister of the Republic of Poland (Wikimedia Commons, CC BY 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Andrzej_Doma%C5%84ski.jpg"
+ },
+ "jaroslaw-kaczynski": {
+  "name": "Jarosław Kaczyński",
+  "aliases": [
+   "Jarosław Kaczyński",
+   "Jarosław Kaczyński",
+   "Kaczyński"
+  ],
+  "file": "zdjecia/osoby/jaroslaw-kaczynski.webp",
+  "credit": "President Of Ukraine from Україна (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Jaros%C5%82aw_Kaczy%C5%84ski,_15_March_2022_(cropped).jpg"
+ },
+ "szymon-holownia": {
+  "name": "Szymon Hołownia",
+  "aliases": [
+   "Szymon Hołownia",
+   "Szymon Hołownia",
+   "Hołownia"
+  ],
+  "file": "zdjecia/osoby/szymon-holownia.webp",
+  "credit": "Arkadiusz Sasin (Wikimedia Commons, CC0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Szymon_Ho%C5%82ownia_2024_(cropped).jpg"
+ },
+ "slawomir-mentzen": {
+  "name": "Sławomir Mentzen",
+  "aliases": [
+   "Sławomir Mentzen",
+   "Sławomir Mentzen",
+   "Mentzen"
+  ],
+  "file": "zdjecia/osoby/slawomir-mentzen.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:S%C5%82awomir_Mentzen_Sejm_2022.jpg"
+ },
+ "krzysztof-bosak": {
+  "name": "Krzysztof Bosak",
+  "aliases": [
+   "Krzysztof Bosak",
+   "Krzysztof Bosak",
+   "Bosak"
+  ],
+  "file": "zdjecia/osoby/krzysztof-bosak.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Krzysztof_Bosak_Sejm_2016.jpg"
+ },
+ "rafal-trzaskowski": {
+  "name": "Rafał Trzaskowski",
+  "aliases": [
+   "Rafał Trzaskowski",
+   "Rafał Trzaskowski",
+   "Trzaskowski"
+  ],
+  "file": "zdjecia/osoby/rafal-trzaskowski.webp",
+  "credit": "European People's Party (Wikimedia Commons, CC BY 2.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Rafa%C5%82_Trzaskowski_2024_(cropped).jpg"
+ },
+ "mateusz-morawiecki": {
+  "name": "Mateusz Morawiecki",
+  "aliases": [
+   "Mateusz Morawiecki",
+   "Mateusz Morawiecki",
+   "Morawiecki"
+  ],
+  "file": "zdjecia/osoby/mateusz-morawiecki.webp",
+  "credit": "Kancelaria Premiera (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Mateusz_Morawiecki_Prezes_Rady_Ministr%C3%B3w_(cropped).jpg"
+ },
+ "andrzej-duda": {
+  "name": "Andrzej Duda",
+  "aliases": [
+   "Andrzej Duda",
+   "Andrzej Duda",
+   "Duda"
+  ],
+  "file": "zdjecia/osoby/andrzej-duda.webp",
+  "credit": "U.S. Secretary of Defense (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Andrzej_Duda_2025_(cropped).jpg"
+ },
+ "przemyslaw-czarnek": {
+  "name": "Przemysław Czarnek",
+  "aliases": [
+   "Przemysław Czarnek",
+   "Przemysław Czarnek",
+   "Czarnek"
+  ],
+  "file": "zdjecia/osoby/przemyslaw-czarnek.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Przemys%C5%82aw_Czarnek_Sejm_2019.jpg"
+ },
+ "marcin-kierwinski": {
+  "name": "Marcin Kierwiński",
+  "aliases": [
+   "Marcin Kierwiński",
+   "Marcin Kierwiński",
+   "Kierwiński"
+  ],
+  "file": "zdjecia/osoby/marcin-kierwinski.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Marcin_Kierwi%C5%84ski_2022.jpg"
+ },
+ "waldemar-zurek": {
+  "name": "Waldemar Żurek",
+  "aliases": [
+   "Waldemar Żurek",
+   "Waldemar Żurek",
+   "Żurek"
+  ],
+  "file": "zdjecia/osoby/waldemar-zurek.webp",
+  "credit": "The Chancellery of the Prime Minister of the Republic of Poland (Wikimedia Commons, CC BY 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Waldemar_%C5%BBurek_KPRM_(cropped).jpg"
+ },
+ "jd-vance": {
+  "name": "JD Vance",
+  "aliases": [
+   "JD Vance",
+   "JD Vance",
+   "Vance",
+   "J.D. Vance"
+  ],
+  "file": "zdjecia/osoby/jd-vance.webp",
+  "credit": "Emily J. Higgins (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:March_2026_Official_Vice_Presidential_Portrait_of_JD_Vance.jpg"
+ },
+ "marco-rubio": {
+  "name": "Marco Rubio",
+  "aliases": [
+   "Marco Rubio",
+   "Marco Rubio",
+   "Rubio"
+  ],
+  "file": "zdjecia/osoby/marco-rubio.webp",
+  "credit": "U.S. Department of State (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Secretary_Marco_Rubio.jpg"
+ },
+ "pete-hegseth": {
+  "name": "Pete Hegseth",
+  "aliases": [
+   "Pete Hegseth",
+   "Pete Hegseth",
+   "Hegseth"
+  ],
+  "file": "zdjecia/osoby/pete-hegseth.webp",
+  "credit": "U.S. Department of Defense (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Pete_Hegseth_Official_Portrait_(cropped).jpg"
+ },
+ "steve-witkoff": {
+  "name": "Steve Witkoff",
+  "aliases": [
+   "Steve Witkoff",
+   "Steve Witkoff",
+   "Witkoff"
+  ],
+  "file": "zdjecia/osoby/steve-witkoff.webp",
+  "credit": "The White House (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:A_swearing-in_ceremony_for_Senior_Adviser_and_Special_Envoy_Steve_Witkoff,_May_6,_2025_(cropped).jpg"
+ },
+ "volodymyr-zelenskyy": {
+  "name": "Volodymyr Zelenskyy",
+  "aliases": [
+   "Volodymyr Zelenskyy",
+   "Volodymyr Zelenskyy",
+   "Zełenski",
+   "Wołodymyr Zełenski",
+   "Zelensky"
+  ],
+  "file": "zdjecia/osoby/volodymyr-zelenskyy.webp",
+  "credit": "Press Service of the President of Ukraine (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:New_Year%27s_Eve_from_President_of_Ukraine_Volodymyr_Zelensky_(31-12-2025)_(cropped).jpg"
+ },
+ "vladimir-putin": {
+  "name": "Vladimir Putin",
+  "aliases": [
+   "Vladimir Putin",
+   "Vladimir Putin",
+   "Putin",
+   "Władimir Putin"
+  ],
+  "file": "zdjecia/osoby/vladimir-putin.webp",
+  "credit": "Пресс-служба Президента России (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Putin_V_2026_08_10.png"
+ },
+ "sergey-lavrov": {
+  "name": "Sergey Lavrov",
+  "aliases": [
+   "Sergey Lavrov",
+   "Sergey Lavrov",
+   "Ławrow",
+   "Siergiej Ławrow",
+   "Lavrov"
+  ],
+  "file": "zdjecia/osoby/sergey-lavrov.webp",
+  "credit": "Пресс-служба Совета Федерации РФ (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B5%D1%80%D0%B3%D0%B5%D0%B9_%D0%9B%D0%B0%D0%B2%D1%80%D0%BE%D0%B2_(29-05-2025)_(cropped).jpg"
+ },
+ "dmitry-medvedev": {
+  "name": "Dmitry Medvedev",
+  "aliases": [
+   "Dmitry Medvedev",
+   "Dmitry Medvedev",
+   "Miedwiediew"
+  ],
+  "file": "zdjecia/osoby/dmitry-medvedev.webp",
+  "credit": "Russian Government (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Dmitry_Medvedev_and_Li_Keqiang_20191101_(cropped-2).jpg"
+ },
+ "alexander-lukashenko": {
+  "name": "Alexander Lukashenko",
+  "aliases": [
+   "Alexander Lukashenko",
+   "Alexander Lukashenko",
+   "Łukaszenka",
+   "Aleksandr Łukaszenka"
+  ],
+  "file": "zdjecia/osoby/alexander-lukashenko.webp",
+  "credit": "Пресс-служба Раиса Республики Татарстан (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9B%D1%83%D0%BA%D0%B0%D1%88%D0%B5%D0%BD%D0%BA%D0%BE_(13-04-2023)_(cropped).jpg"
+ },
+ "xi-jinping": {
+  "name": "Xi Jinping",
+  "aliases": [
+   "Xi Jinping",
+   "Xi Jinping",
+   "Xi"
+  ],
+  "file": "zdjecia/osoby/xi-jinping.webp",
+  "credit": "Presidencia de la República del Ecuador (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Xi_Jinping_on_August_18,_2026_(cropped).jpg"
+ },
+ "kim-jong-un": {
+  "name": "Kim Jong Un",
+  "aliases": [
+   "Kim Jong Un",
+   "Kim Jong Un",
+   "Kim Dzong Un"
+  ],
+  "file": "zdjecia/osoby/kim-jong-un.webp",
+  "credit": "Владимир Смирнов / ТАСС (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Kim_Jong-un_and_Vladimir_Putin_(2023-09-13)_12_(cropped).jpg"
+ },
+ "friedrich-merz": {
+  "name": "Friedrich Merz",
+  "aliases": [
+   "Friedrich Merz",
+   "Friedrich Merz",
+   "Merz"
+  ],
+  "file": "zdjecia/osoby/friedrich-merz.webp",
+  "credit": "Steffen Prößdorf (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:2024-08-21_Friedrich_Merz_in_Erfurt_2024_STP_3041_by_Stepro_(3x4_cropped).jpg"
+ },
+ "emmanuel-macron": {
+  "name": "Emmanuel Macron",
+  "aliases": [
+   "Emmanuel Macron",
+   "Emmanuel Macron",
+   "Macron"
+  ],
+  "file": "zdjecia/osoby/emmanuel-macron.webp",
+  "credit": "Nebojša Tejić (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Emmanuel_Macron_2025_(cropped).jpg"
+ },
+ "giorgia-meloni": {
+  "name": "Giorgia Meloni",
+  "aliases": [
+   "Giorgia Meloni",
+   "Giorgia Meloni",
+   "Meloni"
+  ],
+  "file": "zdjecia/osoby/giorgia-meloni.webp",
+  "credit": "Governo Italiano (Wikimedia Commons, CC BY 3.0 it)",
+  "source": "https://commons.wikimedia.org/wiki/File:Giorgia_Meloni_Official_2024_(cropped).jpg"
+ },
+ "viktor-orban": {
+  "name": "Viktor Orbán",
+  "aliases": [
+   "Viktor Orbán",
+   "Viktor Orbán",
+   "Orbán",
+   "Orban"
+  ],
+  "file": "zdjecia/osoby/viktor-orban.webp",
+  "credit": "The White House (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:President_Donald_Trump_hosts_a_bilateral_lunch_meeting_with_Hungarian_Prime_Minister_Viktor_Orban.2_(cropped).jpg"
+ },
+ "robert-fico": {
+  "name": "Robert Fico",
+  "aliases": [
+   "Robert Fico",
+   "Robert Fico",
+   "Fico"
+  ],
+  "file": "zdjecia/osoby/robert-fico.webp",
+  "credit": "European Commission (Lukasz Kobus) (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Robert_Fico,_2023.jpg"
+ },
+ "andrej-babis": {
+  "name": "Andrej Babiš",
+  "aliases": [
+   "Andrej Babiš",
+   "Andrej Babiš",
+   "Babiš",
+   "Babisz"
+  ],
+  "file": "zdjecia/osoby/andrej-babis.webp",
+  "credit": "Vox España (Wikimedia Commons, CC0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Andrej_Babi%C5%A1_2025_(cropped).jpg"
+ },
+ "ursula-von-der-leyen": {
+  "name": "Ursula von der Leyen",
+  "aliases": [
+   "Ursula von der Leyen",
+   "Ursula von der Leyen",
+   "von der Leyen"
+  ],
+  "file": "zdjecia/osoby/ursula-von-der-leyen.webp",
+  "credit": "European People's Party (Wikimedia Commons, CC BY 2.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Ursula_von_der_Leyen_2024.jpg"
+ },
+ "kaja-kallas": {
+  "name": "Kaja Kallas",
+  "aliases": [
+   "Kaja Kallas",
+   "Kaja Kallas",
+   "Kallas"
+  ],
+  "file": "zdjecia/osoby/kaja-kallas.webp",
+  "credit": "Aurore Martignoni / European Union (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Kaja_Kallas,_High_Representative_of_the_Union,_and_Vice-President_of_the_European_Commission_-_P064583-775481_(cropped).jpg"
+ },
+ "mark-rutte": {
+  "name": "Mark Rutte",
+  "aliases": [
+   "Mark Rutte",
+   "Mark Rutte",
+   "Rutte"
+  ],
+  "file": "zdjecia/osoby/mark-rutte.webp",
+  "credit": "European Commission (Christophe Licoppe) (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Mark_Rutte,_23.03.23_(cropped).jpg"
+ },
+ "recep-tayyip-erdogan": {
+  "name": "Recep Tayyip Erdoğan",
+  "aliases": [
+   "Recep Tayyip Erdoğan",
+   "Recep Tayyip Erdoğan",
+   "Erdoğan",
+   "Erdogan"
+  ],
+  "file": "zdjecia/osoby/recep-tayyip-erdogan.webp",
+  "credit": "Lula Oficial (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:10.11.2026_-_Reuni%C3%A3o_Bilateral_com_o_Presidente_da_Turquia_-_55645239849_(Recep_Tayyip_Erdo%C4%9Fan).jpg"
+ },
+ "benjamin-netanyahu": {
+  "name": "Benjamin Netanyahu",
+  "aliases": [
+   "Benjamin Netanyahu",
+   "Benjamin Netanyahu",
+   "Netanjahu",
+   "Netanyahu"
+  ],
+  "file": "zdjecia/osoby/benjamin-netanyahu.webp",
+  "credit": "Avi Ohayon (Wikimedia Commons, CC BY-SA 3.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Benjamin_Netanyahu,_February_2023.jpg"
+ },
+ "pope-leo-xiv": {
+  "name": "Pope Leo XIV",
+  "aliases": [
+   "Pope Leo XIV",
+   "Pope Leo XIV",
+   "Leon XIV",
+   "papież Leon XIV",
+   "Leo XIV"
+  ],
+  "file": "zdjecia/osoby/pope-leo-xiv.webp",
+  "credit": "Ricardo Stuckert (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Leo_XIV_(13_October_2025).jpg"
+ },
+ "elon-musk": {
+  "name": "Elon Musk",
+  "aliases": [
+   "Elon Musk",
+   "Elon Musk",
+   "Musk"
+  ],
+  "file": "zdjecia/osoby/elon-musk.webp",
+  "credit": "Gage Skidmore (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Elon_Musk_(54816836217)_(cropped_2)_(b).jpg"
+ },
+ "mark-carney": {
+  "name": "Mark Carney",
+  "aliases": [
+   "Mark Carney",
+   "Mark Carney",
+   "Carney"
+  ],
+  "file": "zdjecia/osoby/mark-carney.webp",
+  "credit": "Bryan Berlin (Wikimedia Commons, CC BY-SA 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Mark_Carney_Argentina_v_Spain_19_July_2026-303_(3x4_close_up_cropped).jpg"
+ },
+ "javier-milei": {
+  "name": "Javier Milei",
+  "aliases": [
+   "Javier Milei",
+   "Javier Milei",
+   "Milei"
+  ],
+  "file": "zdjecia/osoby/javier-milei.webp",
+  "credit": "Cancillería Argentina (Wikimedia Commons, CC BY 2.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Javier_Milei_en_el_Sal%C3%B3n_Blanco_2_(cropped).jpg"
+ },
+ "luiz-inacio-lula-da-silva": {
+  "name": "Luiz Inácio Lula da Silva",
+  "aliases": [
+   "Luiz Inácio Lula da Silva",
+   "Luiz Inácio Lula da Silva",
+   "Lula"
+  ],
+  "file": "zdjecia/osoby/luiz-inacio-lula-da-silva.webp",
+  "credit": "Palácio do Planalto from Brasilia, Brasil (Wikimedia Commons, CC BY 2.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Foto_oficial_de_Luiz_In%C3%A1cio_Lula_da_Silva_(estreita).jpg"
+ },
+ "ali-khamenei": {
+  "name": "Ali Khamenei",
+  "aliases": [
+   "Ali Khamenei",
+   "Ali Khamenei",
+   "Chamenei"
+  ],
+  "file": "zdjecia/osoby/ali-khamenei.webp",
+  "credit": "khamenei.ir (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Ali_Khamenei_Nowruz_message_official_portrait_1397_02.jpg"
+ },
+ "sanae-takaichi": {
+  "name": "Sanae Takaichi",
+  "aliases": [
+   "Sanae Takaichi",
+   "Sanae Takaichi",
+   "Takaichi"
+  ],
+  "file": "zdjecia/osoby/sanae-takaichi.webp",
+  "credit": "Immediate source: MOFA/Japanese Embassy to South Africa, probable source: Cabinet Public A (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Official_portrait_of_Sanae_Takaichi,_Prime_Minister_of_Japan_(HD).jpg"
+ },
+ "yulia-svyrydenko": {
+  "name": "Yulia Svyrydenko",
+  "aliases": [
+   "Yulia Svyrydenko",
+   "Yulia Svyrydenko",
+   "Swyrydenko"
+  ],
+  "file": "zdjecia/osoby/yulia-svyrydenko.webp",
+  "credit": "Stenbocki maja (Wikimedia Commons, CC BY 4.0)",
+  "source": "https://commons.wikimedia.org/wiki/File:Ukraina_peaminister_Julija_Sv%C3%B5r%C3%B5denko,_02.06.2026_(55309582751)_(cropped_1).jpg"
+ },
+ "andrii-sybiha": {
+  "name": "Andrii Sybiha",
+  "aliases": [
+   "Andrii Sybiha",
+   "Andrii Sybiha",
+   "Sybiha"
+  ],
+  "file": "zdjecia/osoby/andrii-sybiha.webp",
+  "credit": "U.S. Department of State from United States (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Andrii_Sybiha_in_Kyiv,_Ukraine_on_11_September_2024_(cropped).jpg"
+ },
+ "karol-nawrocki": {
+  "name": "Karol Nawrocki",
+  "aliases": [
+   "Karol Nawrocki",
+   "Karol Nawrocki",
+   "Nawrocki",
+   "prezydent Nawrocki"
+  ],
+  "file": "zdjecia/osoby/karol-nawrocki.webp",
+  "credit": "DHSgov (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:Karol_Nawrocki_in_2025.jpg"
+ },
+ "wlodzimierz-czarzasty": {
+  "name": "Włodzimierz Czarzasty",
+  "aliases": [
+   "Włodzimierz Czarzasty",
+   "Włodzimierz Czarzasty",
+   "Czarzasty"
+  ],
+  "file": "zdjecia/osoby/wlodzimierz-czarzasty.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:W%C5%82odzimierz_Czarzasty_Sejm_2019_(cropped).jpg"
+ },
+ "grzegorz-braun": {
+  "name": "Grzegorz Braun",
+  "aliases": [
+   "Grzegorz Braun",
+   "Grzegorz Braun",
+   "Braun"
+  ],
+  "file": "zdjecia/osoby/grzegorz-braun.webp",
+  "credit": "Adrian Grycuk (Wikimedia Commons, CC BY-SA 3.0 pl)",
+  "source": "https://commons.wikimedia.org/wiki/File:Grzegorz_Braun_Sejm_2019.jpg"
+ },
+ "donald-trump": {
+  "name": "Donald Trump",
+  "aliases": [
+   "Donald Trump",
+   "Donald Trump",
+   "Trump"
+  ],
+  "file": "zdjecia/osoby/donald-trump.webp",
+  "credit": "The Trump White House (Wikimedia Commons, Public domain)",
+  "source": "https://commons.wikimedia.org/wiki/File:President_Donald_Trump_(cropped).jpg"
+ },
+ "keir-starmer": {
+  "name": "Keir Starmer",
+  "aliases": [
+   "Keir Starmer",
+   "Keir Starmer",
+   "Starmer"
+  ],
+  "file": "zdjecia/osoby/keir-starmer.webp",
+  "credit": "Prime Minister's Office (Wikimedia Commons, OGL 3)",
+  "source": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Keir_Starmer_Portrait_(cropped).jpg"
+ },
+ "pedro-sanchez": {
+  "name": "Pedro Sánchez",
+  "aliases": [
+   "Pedro Sánchez",
+   "Pedro Sánchez",
+   "Sánchez"
+  ],
+  "file": "zdjecia/osoby/pedro-sanchez.webp",
+  "credit": "Pool Moncloa/Fernando Calvo (Wikimedia Commons, Attribution)",
+  "source": "https://commons.wikimedia.org/wiki/File:Peramato_entrega_a_S%C3%A1nchez_la_memoria_de_la_Fiscal%C3%ADa_de_2025_(cropped).jpg"
+ },
+ "antonio-costa": {
+  "name": "António Costa",
+  "aliases": [
+   "António Costa",
+   "António Costa",
+   "Costa"
+  ],
+  "file": "zdjecia/osoby/antonio-costa.webp",
+  "credit": "Frédéric Sierakowski - European Council (Wikimedia Commons, Attribution)",
+  "source": "https://commons.wikimedia.org/wiki/File:Antonio_Costa_Portrait_2024_(cropped).jpg"
+ },
+ "narendra-modi": {
+  "name": "Narendra Modi",
+  "aliases": [
+   "Narendra Modi",
+   "Narendra Modi",
+   "Modi"
+  ],
+  "file": "zdjecia/osoby/narendra-modi.webp",
+  "credit": "Prime Minister's Office (Wikimedia Commons, GODL-India)",
+  "source": "https://commons.wikimedia.org/wiki/File:Official_Photograph_of_Prime_Minister_Narendra_Modi_Portrait.png"
+ }
+}
