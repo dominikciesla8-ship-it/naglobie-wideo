@@ -131,6 +131,11 @@ let ep = await ask(RULES, `Dzień: ${dateLabel}.\n\nArtykuły (najważniejsze pi
 /* ----------------------------------- AI: kontrola faktów ----------------------------------- */
 
 const bySlug = new Map(arts.map((a) => [a.slug, a]));
+// nazwy redakcji z cyfrą w środku (RMF24) AI uważa za poprawne bez wymowy — dopisujemy ją sami (poza gotową składnią)
+const MEDIA = { RMF: "er-em-ef", TVN: "te-fał-en", TVP: "te-fał-pe" };
+const say = (t) => t.split(/(<[^|>]+\|[^>]+>)/).map((x, i) => (i % 2 ? x : x.replace(/(?<![\p{L}\d])(RMF|TVN|TVP) ?24(?![\p{L}\d])/gu, (m, n) => `<${m.replace(" ", "")}|${MEDIA[n]} dwadzieścia cztery>`))).join("");
+const tidy = (e) => { e.teaser = say(e.teaser); for (const s of e.stories) s.text = say(s.text); return e; };
+const bare = (t) => (t.replace(/<[^|>]+\|[^>]+>/g, " ").match(/\S*\d\S*/g) ?? []).map((w) => `„${w}”`).join(", ");
 const problems = (e) => {
   const out = [];
   if (e.stories.length !== STORIES) out.push(`Ma być ${STORIES} tematów, jest ${e.stories.length}.`);
@@ -139,7 +144,7 @@ const problems = (e) => {
     const t = `Temat ${n + 1} (${s.slug})`;
     if (!bySlug.has(s.slug)) out.push(`${t}: nieznany slug.`);
     const shown = s.text.replace(/<([^|>]+)\|[^>]+>/g, "$1");
-    if (/\d/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: cyfra poza składnią <napis|wymowa>.`);
+    if (bare(s.text)) out.push(`${t}: cyfra poza składnią <napis|wymowa>: ${bare(s.text)} — zapisz jako <napis|wymowa słowami>, także gdy to nazwa własna.`);
     if (/[<>|]/.test(s.text.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`${t}: zepsuta składnia <napis|wymowa>.`);
     const words = shown.split(/\s+/).length;
     if (words < 20 || words > 42) out.push(`${t}: tekst ma ${words} słów (ma być 25–38).`);
@@ -147,7 +152,7 @@ const problems = (e) => {
     if (s.fact.length > 16) out.push(`${t}: fact za długi (${s.fact.length} znaków).`);
     if (s.tragedy && s.facts.length !== 2) out.push(`${t}: przy tragedii facts ma mieć 2 pozycje.`);
   }
-  if (/\d/.test(e.teaser.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push("teaser: cyfra poza składnią <napis|wymowa>.");
+  if (bare(e.teaser)) out.push(`teaser: cyfra poza składnią <napis|wymowa>: ${bare(e.teaser)} — zapisz jako <napis|wymowa słowami>.`);
   return out;
 };
 
@@ -173,13 +178,13 @@ const verify = async (e, extra) => {
   const out = await ask(VERIFY, `Scenariusz:\n${JSON.stringify(e, null, 1)}\n\nProblemy z formatem wykryte automatycznie:\n${extra.join("\n") || "brak"}\n\nArtykuły:\n\n${sources(e)}`, CHECK, "medium");
   for (const c of out.changes) console.log("  poprawka:", c);
   delete out.changes;
-  return out;
+  return tidy(out);
 };
 console.log("Kontrola faktów…");
-ep = await verify(ep, problems(ep));
+ep = await verify(tidy(ep), problems(tidy(ep)));
 let left = problems(ep);
-if (left.length) {
-  console.log("Druga poprawka formatu:", left);
+for (let i = 0; left.length && i < 3; i++) {
+  console.log("Kolejna poprawka formatu:", left);
   ep = await verify(ep, left);
   left = problems(ep);
 }

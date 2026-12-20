@@ -99,6 +99,10 @@ const CHECK = { ...SCHEMA, properties: { ...SCHEMA.properties, changes: { type: 
 
 const shown = (t) => t.replace(/<([^|>]+)\|[^>]+>/g, "$1");
 const wordsOf = (t) => shown(t).split(/\s+/).map((w) => w.replace(/[.,!?…:;„”"]/g, "")).filter(Boolean);
+// nazwy redakcji z cyfrą w środku (RMF24) AI uważa za poprawne bez wymowy — dopisujemy ją sami (poza gotową składnią)
+const MEDIA = { RMF: "er-em-ef", TVN: "te-fał-en", TVP: "te-fał-pe" };
+const say = (t) => t.split(/(<[^|>]+\|[^>]+>)/).map((x, i) => (i % 2 ? x : x.replace(/(?<![\p{L}\d])(RMF|TVN|TVP) ?24(?![\p{L}\d])/gu, (m, n) => `<${m.replace(" ", "")}|${MEDIA[n]} dwadzieścia cztery>`))).join("");
+const tidy = (e) => { e.intro.text = say(e.intro.text); for (const s of e.scenes) s.text = say(s.text); return e; };
 const problems = (e) => {
   const out = [];
   const all = [e.intro.text, ...e.scenes.map((s) => s.text)];
@@ -106,7 +110,8 @@ const problems = (e) => {
   const total = all.reduce((n, t) => n + wordsOf(t).length, 0);
   if (total < 110 || total > 170) out.push(`Tekst lektora ma razem ${total} słów (ma być 120–160).`);
   for (const [i, t] of all.entries()) {
-    if (/\d/.test(t.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`Scena ${i}: cyfra poza składnią <napis|wymowa>.`);
+    const bare = t.replace(/<[^|>]+\|[^>]+>/g, " ").match(/\S*\d\S*/g);
+    if (bare) out.push(`Scena ${i}: cyfra poza składnią <napis|wymowa>: ${bare.map((w) => `„${w}”`).join(", ")} — zapisz jako <napis|wymowa słowami>, także gdy to nazwa własna.`);
     if (/[<>|]/.test(t.replace(/<[^|>]+\|[^>]+>/g, ""))) out.push(`Scena ${i}: zepsuta składnia <napis|wymowa>.`);
   }
   if (e.title.length > 24) out.push(`title za długi (${e.title.length}).`);
@@ -115,18 +120,18 @@ const problems = (e) => {
   return out;
 };
 console.log("Scenariusz…");
-let ep = await ask(RULES, `Artykuły o tej sprawie (pierwszy jest główny):\n\n${sources}`, SCHEMA);
+let ep = tidy(await ask(RULES, `Artykuły o tej sprawie (pierwszy jest główny):\n\n${sources}`, SCHEMA));
 const VERIFY = `Jesteś redaktorem sprawdzającym scenariusz filmu przed publikacją. Sprawdź KAŻDE zdanie tekstu lektora, liczby (facts), etykiety pinezek, tytuł, sub i caption z artykułami: wszystko musi z nich wynikać, sprawy niepewne muszą mieć atrybucję, wymowa w <napis|wymowa> poprawnie odmieniona, poza tą składnią bez cyfr. Sprawdź współrzędne miejsc (lon/lat) i czy kraje (hl, cc) się zgadzają. Popraw też zgłoszone problemy z formatem. Zasady:\n${RULES}\n\nZwróć cały poprawiony scenariusz w tym samym kształcie, a w changes wypisz każdą poprawkę.`;
 const verify = async (e, extra) => {
   const out = await ask(VERIFY, `Scenariusz:\n${JSON.stringify(e, null, 1)}\n\nProblemy z formatem:\n${extra.join("\n") || "brak"}\n\nArtykuły:\n\n${sources}`, CHECK);
   for (const c of out.changes) console.log("  poprawka:", c);
   delete out.changes;
-  return out;
+  return tidy(out);
 };
 console.log("Kontrola faktów…");
 ep = await verify(ep, problems(ep));
 let left = problems(ep);
-if (left.length) { ep = await verify(ep, left); left = problems(ep); }
+for (let i = 0; left.length && i < 3; i++) { ep = await verify(ep, left); left = problems(ep); }
 if (left.length) throw new Error(`Scenariusz nie przeszedł kontroli:\n${left.join("\n")}`);
 
 /* ----------------------------------- 3. składanie odcinka ----------------------------------- */
