@@ -1,0 +1,57 @@
+name: 7 wydarzeń tygodnia (niedziela 22:00)
+# W niedzielę ok. 20:30 uruchamia go cron strony naglobie.pl: robi plansze i publikuje o 22:00.
+# plan (nieobowiązkowy) = gotowa karuzela (JSON: kiedy, ig, fb) do opublikowania o podanej godzinie, do ok. 11 godzin naprzód.
+on:
+  workflow_dispatch:
+    inputs:
+      plan:
+        description: "Gotowy plan karuzeli (JSON); puste = zrób nową"
+        required: false
+        default: ""
+concurrency: tydzien
+jobs:
+  czekanie: # jedno zadanie może trwać najwyżej 6 godzin, stąd osobny pierwszy odcinek czekania
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - if: inputs.plan != ''
+        env:
+          PLAN: ${{ inputs.plan }}
+        run: |
+          cel=$(date -d "$(jq -r .kiedy <<< "$PLAN")" +%s); s=$(( cel - $(date +%s) - 3600 ))
+          if [ $s -gt 19800 ]; then s=19800; fi
+          echo "Czekam $s s"; if [ $s -gt 0 ]; then sleep $s; fi
+  publikacja:
+    needs: czekanie
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - if: inputs.plan == ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm ci
+      - env:
+          PLAN: ${{ inputs.plan }}
+          CHROME_PATH: /usr/bin/google-chrome
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          if [ -n "$PLAN" ]; then mkdir -p out/plan; printf '%s' "$PLAN" > out/plan/plan.json; node karuzela-post.mjs publikuj out/plan
+          else node tydzien-auto.mjs; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tydzien
+          path: |
+            out/tydzien-*/*.jpg
+            out/tydzien-*/opis.txt
+            out/tydzien-*/dane.json
+          retention-days: 14
+          if-no-files-found: ignore
