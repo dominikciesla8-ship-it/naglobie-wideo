@@ -22,7 +22,7 @@ const ws=s=>esc(s).split(" ").map(w=>`<span>${w}</span>`).join(" ");
 const strip=w=>w.replace(/[.,!?]/g,""),B=[];
 EP.scenes.forEach((s,i)=>{const col=s.kind==="intro"?"yellow":s.kind==="outro"?"red":s.color,add=(cls,html,from,type)=>{const d=document.createElement("div");d.className="L "+cls;d.innerHTML=html;$("#root").append(d);B.push({d,from,type,s,i,cls})};
 if(s.kind==="intro"){add(col,`<div class="big" style="font-size:150px">${ws(s.title)}</div><div class="sum">${s.items.map((x,j)=>`<div style="background:${["#a8303a","#0b0c0f","#26304a","#26304a"][j]};color:${["#f5ece0","#dcd8cf","#ece5d8","#ece5d8"][j]}">${esc(x)}</div>`).join("")}</div>`,0,"intro");return}
-if(s.kind==="outro"){add(col,`<div class="big" style="font-size:190px;top:480px">${ws("Więcej na")}</div><div class="num" style="top:720px;font-size:190px;letter-spacing:-9px">naglobie.pl</div><div class="lab" style="top:970px">Obserwuj Na Globie</div>`,s.start,"head");return}
+if(s.kind==="outro"){add(col,`<div class="big" style="font-size:190px;top:480px">${ws("Więcej na")}</div><div class="num" style="top:720px;font-size:190px;letter-spacing:-9px">naglobie.pl</div><div class="lab" style="top:970px">${s.question?esc(s.question):"Obserwuj Na Globie"}</div>`,s.start,"head");return}
 add(col,`<div class="no">${i}</div><div class="tag">${esc(s.tag)}</div><div class="big" style="font-size:${s.short.length>22?140:176}px">${ws(s.short)}</div>`,s.start,"head");
 if(s.img){add(col==="cream"?"red":"cream",`<div class="win"><img src="${s.img}"></div><div class="cr">${esc(s.credit)}</div>`,s.start+Math.min(2.6,s.len*.2),"photo")}
 const all=s.groups.flat(),wi=all.find(x=>strip(x.w)===s.factAt);let ft=Math.max(wi?wi.t-.25:s.start+s.len*.5,s.start+Math.min(2.6,s.len*.2)+(s.img?2:0));

@@ -48,11 +48,17 @@ const list = arts
 const RULES = `Piszesz scenariusz codziennego, pionowego filmu „Na Globie — skrót dnia” na Instagram (ok. 75–90 sekund, nie dłużej, lektor czyta tekst, na ekranie są napisy). Publikacja o 20:00.
 
 Wybór tematów:
-- Wybierz dokładnie ${STORIES} tematów z podanych artykułów (pole slug). Najpierw te, które najbardziej obchodzą przeciętnego widza w Polsce dziś. Zadbaj o różnorodność: nie więcej niż dwa z jednego działu, jeśli to możliwe — jeden lżejszy temat (sport, rozrywka, ciekawostka) na koniec.
-- Kolejność: najważniejszy pierwszy, lżejszy ostatni.
+- Wybierz dokładnie ${STORIES} tematów z podanych artykułów (pole slug). Kryterium: „czy przeciętny Polak powie o tym dziś przy kolacji?”. Po kolei pierwszeństwo mają:
+  1. sprawy, które zmieniają coś w życiu widza: pieniądze (ceny, podatki, płace, płatności, rachunki), nowe prawo i zakazy, bezpieczeństwo w Polsce (alerty, awarie, ataki na polskie firmy, pogoda groźna dla ludzi),
+  2. konkretni, znani ludzie z nazwiska: politycy, sportowcy, celebryci — zwłaszcza spór, decyzja albo nieoczekiwany ruch,
+  3. wydarzenia z niezwykłym nagraniem, rekordem albo ludzką historią.
+- Wojna w Ukrainie i konflikty zagraniczne: NAJWYŻEJ JEDEN temat w filmie (wybierz najmocniejszy), chyba że coś bezpośrednio dotyka Polski (np. alert RCB, drony nad Polską) — wtedy ten jeden może być polski, a drugi zagraniczny.
+- Odpuść, jeśli jest cokolwiek lepszego: rutynowe decyzje UE, kolejne pakiety sankcji, prognozy, zapowiedzi spotkań, oświadczenia bez skutków, dalekie konflikty bez związku z Polską.
+- Zadbaj o różnorodność: nie więcej niż dwa z jednego działu, jeśli to możliwe — jeden lżejszy temat (sport, rozrywka, ciekawostka) na koniec.
+- Kolejność: pierwszy temat to ten, który najmocniej dotyczy widza (to on decyduje, czy ktoś obejrzy film), lżejszy ostatni.
 
 Tekst lektora (pole text):
-- 25–38 słów na temat (to twardy limit — film nie może przekroczyć 90 sekund). Pierwsze zdanie to konkret, który zatrzymuje (co się stało), dalej 2–3 najważniejsze fakty: kto, ile, co dalej. Prosto, jak w radiowym serwisie. Bez ocen, bez spekulacji, bez „szokujące”, „niewiarygodne”.
+- 25–38 słów na temat (to twardy limit — film nie może przekroczyć 90 sekund). Pierwsze zdanie to konkret, który zatrzymuje: co to zmienia dla widza albo kto co zrobił — NIE suchy nagłówek agencyjny (zamiast „Prezydent podpisał ustawę o zakazie nocnej sprzedaży alkoholu” → „Po <22|dwudziestej drugiej> alkoholu już nie kupisz. Prezydent podpisał ustawę.”; zamiast „Media: atak hakerski na Orlen” → „Płacisz kartą na Orlenie? Mogą być kłopoty.”). Nadal spokojnie i rzeczowo, bez wykrzykników. Dalej 2–3 najważniejsze fakty: kto, ile, co dalej. Prosto, jak w radiowym serwisie. Bez ocen, bez spekulacji, bez „szokujące”, „niewiarygodne”.
 - WYŁĄCZNIE fakty z artykułu. Żadnych liczb, nazwisk, dat ani cytatów spoza tekstu. Gdy źródła się różnią albo sprawa nie jest przesądzona, powiedz to („według…”, „wstępnie”).
 - Każda liczba, data, skrót i obca nazwa, którą lektor mógłby źle przeczytać, ma składnię <napis|wymowa>: na ekranie napis, lektor czyta wymowę, poprawnie odmienioną w zdaniu. Przykłady: „ze <120|stu dwudziestu> do <130|stu trzydziestu> tysięcy złotych”, „zginęło co najmniej <10|dziesięcioro> uczniów”, „<22%|dwudziestu dwóch procent>”, „<MSW|ministerstwa spraw wewnętrznych>”, „zawody <World|łorld> <Tour|tur>”. Poza tą składnią w tekście NIE MOŻE być żadnej cyfry. Nie używaj znaków < > | w innym celu.
 - Polskie nazwiska i popularne nazwy zostaw zwykłym tekstem.
@@ -68,12 +74,14 @@ Ekran (pola dla każdego tematu):
 
 Początek filmu (intro):
 - items: ${ITEMS} krótkie hasła pierwszych tematów (do 24 znaków każde) w kolejności filmu.
-- teaser: jedno zdanie lektora zapowiadające 3 najmocniejsze tematy (do 16 słów), w tej samej składni <napis|wymowa>, bez daty — datę dopiszemy sami.
+- hook: wielki napis na pierwszy ekran filmu (to pierwsze, co widz zobaczy, i od tego zależy, czy zostanie): 8–22 znaki, sedno pierwszego tematu z punktu widzenia widza, prawdziwe i poważne, bez wykrzyknika (np. „Gaz nie zdrożeje”, „Hakerzy w Orlenie”, „Alkohol po 22? Koniec”). Bez cyfr, jeśli się da.
+- teaser: 1–2 krótkie zdania lektora (razem do 18 słów), w tej samej składni <napis|wymowa>, bez daty. Pierwsze zdanie mówi to samo, co hook — co się zmienia dla widza w najważniejszym temacie; drugie krótko zapowiada dwa kolejne tematy.
+- question: pytanie do widzów czytane przez lektora na końcu filmu (do 12 słów), o pierwszym temacie, osobiste i neutralne, takie, na które każdy może odpowiedzieć z własnego życia (np. „Płaciłeś dziś kartą na stacji?”, „Ile płacisz za gaz?”). Bez polityki partyjnej, bez prowokacji, bez cyfr. To samo pytanie stoi w caption.
 
 Opis na Instagram (caption):
 - Pierwsza linijka: mocny, prawdziwy haczyk z najważniejszego tematu (do 90 znaków), bez clickbaitu.
 - Pusta linia, potem „Dziś w skrócie:” i ${STORIES} linijek „▪️ …” — każda to jedno zdanie z sednem tematu, bez składni <napis|wymowa> (zwykłe cyfry).
-- Pusta linia, krótkie pytanie do widzów, które zachęca do komentarza i dotyczy jednego z tematów (neutralne, bez polityki partyjnej, bez prowokacji).
+- Pusta linia, pytanie z pola question i „Napisz w komentarzu 👇”.
 - Pusta linia i „Więcej na naglobie.pl 👉 link w bio”.
 - Bez hashtagów w caption — podasz je osobno.
 - hashtags: 4–6 tematycznych hashtagów po polsku, bez znaku # (np. „podatki”, „skokinarciarskie”, „shorttrack”), dotyczących konkretnych tematów z filmu; bez ogólników, które dopiszemy sami.
@@ -108,11 +116,13 @@ const SCHEMA = {
   properties: {
     stories: { type: "array", items: story },
     items: { type: "array", items: { type: "string" } },
+    hook: { type: "string" },
     teaser: { type: "string" },
+    question: { type: "string" },
     caption: { type: "string" },
     hashtags: { type: "array", items: { type: "string" } },
   },
-  required: ["stories", "items", "teaser", "caption", "hashtags"],
+  required: ["stories", "items", "hook", "teaser", "question", "caption", "hashtags"],
   additionalProperties: false,
 };
 const CHECK = { ...SCHEMA, properties: { ...SCHEMA.properties, changes: { type: "array", items: { type: "string" } } }, required: [...SCHEMA.required, "changes"] };
@@ -134,7 +144,7 @@ const bySlug = new Map(arts.map((a) => [a.slug, a]));
 // nazwy redakcji z cyfrą w środku (RMF24) AI uważa za poprawne bez wymowy — dopisujemy ją sami (poza gotową składnią)
 const MEDIA = { RMF: "er-em-ef", TVN: "te-fał-en", TVP: "te-fał-pe" };
 const say = (t) => t.split(/(<[^|>]+\|[^>]+>)/).map((x, i) => (i % 2 ? x : x.replace(/(?<![\p{L}\d])(RMF|TVN|TVP) ?24(?![\p{L}\d])/gu, (m, n) => `<${m.replace(" ", "")}|${MEDIA[n]} dwadzieścia cztery>`))).join("");
-const tidy = (e) => { e.teaser = say(e.teaser); for (const s of e.stories) s.text = say(s.text); return e; };
+const tidy = (e) => { e.teaser = say(e.teaser); e.question = say(e.question); for (const s of e.stories) s.text = say(s.text); return e; };
 const bare = (t) => (t.replace(/<[^|>]+\|[^>]+>/g, " ").match(/\S*\d\S*/g) ?? []).map((w) => `„${w}”`).join(", ");
 const problems = (e) => {
   const out = [];
@@ -152,6 +162,10 @@ const problems = (e) => {
     if (s.fact.length > 16) out.push(`${t}: fact za długi (${s.fact.length} znaków).`);
     if (s.tragedy && s.facts.length !== 2) out.push(`${t}: przy tragedii facts ma mieć 2 pozycje.`);
   }
+  if (e.hook.length < 6 || e.hook.length > 22) out.push(`hook ma ${e.hook.length} znaków (ma być 8–22).`);
+  const qw = e.question.replace(/<([^|>]+)\|[^>]+>/g, "$1").split(/\s+/).length;
+  if (qw > 14 || !e.question.trim().endsWith("?")) out.push(`question ma ${qw} słów albo nie kończy się pytajnikiem (ma być do 12 słów i „?”).`);
+  if (bare(e.question)) out.push(`question: cyfra poza składnią <napis|wymowa>: ${bare(e.question)}.`);
   if (bare(e.teaser)) out.push(`teaser: cyfra poza składnią <napis|wymowa>: ${bare(e.teaser)} — zapisz jako <napis|wymowa słowami>.`);
   return out;
 };
@@ -164,7 +178,7 @@ const sources = (e) =>
     .join("\n\n");
 const VERIFY = `Jesteś redaktorem sprawdzającym scenariusz filmu informacyjnego przed publikacją. Dostajesz scenariusz (JSON) i pełne teksty artykułów, z których powstał.
 
-Sprawdź KAŻDE zdanie tekstu lektora, fact, factLabel, short, items, teaser i caption z artykułem o tym samym slug:
+Sprawdź KAŻDE zdanie tekstu lektora, fact, factLabel, short, items, hook, teaser, question i caption z artykułem o tym samym slug:
 - każda liczba, nazwisko, nazwa, miejsce, data i stwierdzenie musi wynikać z artykułu; jeśli nie wynika — popraw albo usuń,
 - sprawdź, czy sprawy nierozstrzygnięte nie są podane jako pewne,
 - sprawdź, czy wymowa w <napis|wymowa> jest poprawna i dobrze odmieniona w zdaniu, a poza tą składnią nie ma cyfr,
@@ -217,10 +231,10 @@ let c = 0;
 const scenes = [
   {
     kind: "intro",
-    title: "Co się dziś wydarzyło?",
+    title: ep.hook.trim(),
     items: ep.items,
-    text: `${ep.teaser.trim().replace(/[.!]?$/, ".")} Oto najważniejsze wiadomości ${DAYS[weekday]}, <${d}|${ord(d)}> ${MONTHS[m - 1]}.`,
-    short: "Co się dziś wydarzyło?",
+    text: `${ep.teaser.trim().replace(/[.!]?$/, ".")} Skrót dnia ${DAYS[weekday]}, <${d}|${ord(d)}> ${MONTHS[m - 1]}.`,
+    short: ep.hook.trim(),
   },
   ...ep.stories.map((s) => {
     const a = bySlug.get(s.slug);
@@ -229,12 +243,12 @@ const scenes = [
     if (s.tragedy) return { ...base, color: "black", facts: s.facts.map((f) => [f.value, f.label]) };
     return { ...base, color: COLORS[c++ % COLORS.length], ...(photo ? { slug: a.slug, credit: credit(a.image) } : {}) };
   }),
-  { kind: "outro", title: "Więcej na naglobie.pl", text: "Po więcej wiadomości zapraszamy na naglobie<.pl| kropka pe el>. Obserwuj nas i bądź na bieżąco." },
+  { kind: "outro", title: "Więcej na naglobie.pl", question: ep.question.trim().replace(/<([^|>]+)\|[^>]+>/g, "$1"), text: `${ep.question.trim()} Napisz w komentarzu. Więcej na naglobie<.pl| kropka pe el>.` },
 ];
 fs.mkdirSync("odcinki", { recursive: true });
 fs.writeFileSync(`odcinki/${day}.json`, JSON.stringify({ date: full[0].toUpperCase() + full.slice(1), scenes }, null, 1));
 
-const tags = [...new Set(["naglobie", "wiadomości", "newsy", ...ep.hashtags.map((h) => h.replace(/^#/, "").replace(/\s+/g, "").toLowerCase())])].slice(0, 9);
+const tags = [...new Set(["naglobie", "wiadomości", "newsy", ...ep.hashtags.map((h) => h.replace(/^#/, "").replace(/\s+/g, "").toLowerCase())])].slice(0, 5);
 const caption = `${ep.caption.trim()}\n\n${tags.map((t) => `#${t}`).join(" ")}`;
 if (caption.length > 2200) throw new Error(`Opis za długi (${caption.length} znaków, limit Instagrama 2200).`);
 fs.writeFileSync(`odcinki/${day}.opis.txt`, caption);

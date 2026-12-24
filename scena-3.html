@@ -79,7 +79,7 @@ window.READY=new Promise(r=>map.once("idle",r));
 const idle=()=>new Promise(r=>{const to=setTimeout(r,15000);map.once("idle",()=>{clearTimeout(to);r()});map.triggerRepaint()});
 // pinezki wszystkich tematów na globusie (intro i outro)
 $("#gl").innerHTML=stories.map(()=>`<div class="gp"></div>`).join("");
-$("#intro .d").textContent=EP.date;
+$("#intro .d").textContent=EP.date;if(intro.title)$("#intro .h").textContent=intro.title;if(outro.question)$("#outro .f").textContent=outro.question;
 $("#list").innerHTML=intro.items.map((x,j)=>`<div>${stories[j]?.flag?`<img src="${stories[j].flag}">`:""}${esc(x)}</div>`).join("");
 $("#step").innerHTML=stories.map(()=>"<i><b></b></i>").join("");
 let lastCC="";
